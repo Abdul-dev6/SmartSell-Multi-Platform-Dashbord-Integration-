@@ -107,6 +107,8 @@ const adminCalls = (cookie, targetId) => ({
   "GET overview": () => overviewRoute.GET(req("GET", "/api/admin/overview", cookie)),
   "GET users": () => usersRoute.GET(req("GET", "/api/admin/users?q=test", cookie)),
   "GET users/[id]": () => userItemRoute.GET(req("GET", `/api/admin/users/${targetId}`, cookie), params(targetId)),
+  "DELETE users/[id]": () =>
+    userItemRoute.DELETE(req("DELETE", `/api/admin/users/${targetId}`, cookie, { email: "x@test.dev", reason: "Testing" }), params(targetId)),
   "POST users/[id]/suspend": () =>
     suspendRoute.POST(req("POST", `/api/admin/users/${targetId}/suspend`, cookie, { reason: "Spam listings" }), params(targetId)),
   "POST users/[id]/unsuspend": () =>

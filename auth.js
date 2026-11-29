@@ -45,6 +45,9 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (account) {
         token.emailVerified = true;
         token.provider = account.provider;
+        // When this provider sign-in happened: deleting an account requires
+        // a fresh one (lib/account/reauth.js).
+        token.authAt = Date.now();
       }
       return token;
     },
@@ -52,6 +55,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     session({ session, token }) {
       session.emailVerified = token?.emailVerified === true;
       session.provider = token?.provider || null;
+      session.authAt = typeof token?.authAt === "number" ? token.authAt : null;
       return session;
     },
 

@@ -62,6 +62,11 @@ export async function POST(req) {
       return invalidCredentials();
     }
 
+    // An account being deleted no longer exists as far as sign-in goes.
+    if (user.status === "deleting") {
+      return invalidCredentials();
+    }
+
     // Said only after a correct password, so it can't be used to find out
     // whether an address has an account.
     if (user.status === "suspended") {

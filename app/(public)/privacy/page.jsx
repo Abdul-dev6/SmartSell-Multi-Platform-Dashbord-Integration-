@@ -10,7 +10,7 @@ export const metadata = {
     "How SmartSell collects, uses, protects and deletes seller data, including data from Shopify and eBay.",
 };
 
-const LAST_UPDATED = "16 November 2026";
+const LAST_UPDATED = "29 November 2026";
 const CONTACT_EMAIL = "abdulqadeera584@gmail.com";
 
 const sections = [
@@ -114,13 +114,18 @@ const sections = [
     body: (
       <>
         <p>
-          When you disconnect a Shopify or eBay store, we revoke
-          SmartSell&apos;s access and delete its tokens, so we can no longer
-          read from or write to that store. Products and orders already synced
-          from Shopify or eBay are kept so your history and reports stay
-          complete, until you ask us to delete them. Amazon data will be
+          When you disconnect a Shopify store, we revoke SmartSell&apos;s
+          access and delete its token, so we can no longer read from or write
+          to that store. When you disconnect eBay, we delete our stored eBay
+          tokens, so we can no longer read from or write to your eBay account;
+          you can also revoke SmartSell&apos;s access in your eBay account
+          settings. Products and orders already synced from Shopify or eBay
+          are kept so your history and reports stay complete, until you
+          delete your account or ask us to delete them. Amazon data will be
           handled differently: when a seller disconnects Amazon, we will
-          revoke access and delete their Amazon data (see section 7).
+          delete our stored Amazon tokens and their Amazon data, and the
+          seller can also revoke SmartSell&apos;s access in their Amazon
+          Seller Central account (see section 7).
         </p>
         <p>
           When eBay tells us that a user has closed their eBay account, we
@@ -128,8 +133,15 @@ const sections = [
           account, including its products.
         </p>
         <p>
-          You can ask us to delete your SmartSell account or any of your data
-          at any time by emailing us; we will delete it and confirm by email.
+          You can delete your SmartSell account at any time from Settings →
+          &ldquo;Delete my account&rdquo;. This permanently deletes your
+          account, all synced marketplace data and the stored tokens, and
+          revokes SmartSell&apos;s Shopify access.
+        </p>
+        <p>
+          You can also ask us to delete your SmartSell account or any of your
+          data at any time by emailing us; we will delete it and confirm by
+          email.
         </p>
       </>
     ),
@@ -142,7 +154,7 @@ const sections = [
         <li>When Amazon support launches, sellers will connect through Amazon&apos;s official authorization. We will access only listings, prices, inventory, order status and financial summaries for the seller&apos;s own business.</li>
         <li>We will not request or store Amazon buyer personal information, such as names, addresses, phone numbers or emails.</li>
         <li>Amazon refresh tokens will be encrypted before they are stored.</li>
-        <li>When a seller disconnects Amazon, we will revoke access and delete their Amazon data.</li>
+        <li>When a seller disconnects Amazon, we will delete our stored Amazon tokens and their Amazon data. The seller can also revoke SmartSell&apos;s access in their Amazon Seller Central account.</li>
         <li>Amazon data is never sold or shared, and each seller sees only their own data.</li>
       </ul>
     ),
@@ -154,6 +166,7 @@ const sections = [
       <ul>
         <li>Disconnect any marketplace from your dashboard at any time.</li>
         <li>You can also revoke SmartSell&apos;s access from your Shopify admin or your eBay account settings.</li>
+        <li>Delete your account at any time from Settings → &ldquo;Delete my account&rdquo;. This permanently deletes your account, all synced marketplace data and the stored tokens, and revokes SmartSell&apos;s Shopify access.</li>
         <li>Request a copy of your data, or its deletion, by contacting us.</li>
       </ul>
     ),

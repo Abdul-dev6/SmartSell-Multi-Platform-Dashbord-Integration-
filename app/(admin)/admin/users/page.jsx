@@ -29,6 +29,11 @@ export default async function AdminUsersPage({ searchParams }) {
   return (
     <div className="flex flex-col gap-4">
       <h1 className="text-xl font-semibold text-slate-900">Users</h1>
+      {first(sp.deleted) === "1" && (
+        <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          The account was permanently deleted.
+        </p>
+      )}
 
       <form method="get" action="/admin/users" className="flex flex-wrap gap-2" role="search">
         <label htmlFor="q" className="sr-only">Search by name or email</label>
@@ -72,8 +77,8 @@ export default async function AdminUsersPage({ searchParams }) {
                 <td className="whitespace-nowrap px-4 py-3">{formatDate(u.lastLoginAt)}</td>
                 <td className="px-4 py-3 capitalize">{u.role}</td>
                 <td className="px-4 py-3">
-                  <span className={u.status === "suspended" ? "font-medium text-red-700" : "text-emerald-700"}>
-                    {u.status === "suspended" ? "Suspended" : "Active"}
+                  <span className={u.status === "active" ? "text-emerald-700" : "font-medium text-red-700"}>
+                    {u.status === "suspended" ? "Suspended" : u.status === "deleting" ? "Being deleted" : "Active"}
                   </span>
                 </td>
                 <td className="px-4 py-3">{u.marketplaces.map((m) => MARKETPLACE_LABELS[m] || m).join(", ") || "—"}</td>

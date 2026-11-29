@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { guardAdminPage, requestIp } from "@/components/admin/guard";
 import SuspendControl from "@/components/admin/SuspendControl";
+import DeleteUserControl from "@/components/admin/DeleteUserControl";
 import { ERROR_TYPE_LABELS, formatDate, MARKETPLACE_LABELS } from "@/components/admin/format";
 import { getUserDetail } from "@/lib/admin/users";
 import { AdminInputError, parseObjectId } from "@/lib/admin/validate";
@@ -33,12 +34,21 @@ export default async function AdminUserDetailPage({ params }) {
   const user = await getUserDetail(userId, { admin, ip: await requestIp() });
   if (!user) notFound();
 
-  const disabledReason =
-    user.id === String(admin._id)
-      ? "You can't suspend your own account."
-      : user.role === "admin"
-        ? "Admins can't be suspended. Remove the admin role with scripts/set-admin.js first."
+  const isSelf = user.id === String(admin._id);
+  const disabledReason = isSelf
+    ? "You can't suspend your own account."
+    : user.role === "admin"
+      ? "Admins can't be suspended. Remove the admin role with scripts/set-admin.js first."
+      : user.status === "deleting"
+        ? "This account is being deleted."
         : null;
+  const deleteDisabledReason = isSelf
+    ? "You can't delete your own account from the Admin Console."
+    : user.role === "admin"
+      ? "Admins can't be deleted. Remove the admin role with scripts/set-admin.js first."
+      : null;
+  const STATUS = { active: ["Active", "text-emerald-700"], suspended: ["Suspended", "font-medium text-red-700"], deleting: ["Being deleted", "font-medium text-amber-700"] };
+  const [statusLabel, statusClass] = STATUS[user.status] || STATUS.active;
 
   return (
     <div className="flex flex-col gap-6">
@@ -58,9 +68,7 @@ export default async function AdminUserDetailPage({ params }) {
           <Field label="Sign-in method">{user.signInMethod === "password" ? "Password" : "Google or GitHub"}</Field>
           <Field label="Role"><span className="capitalize">{user.role}</span></Field>
           <Field label="Status">
-            <span className={user.status === "suspended" ? "font-medium text-red-700" : "text-emerald-700"}>
-              {user.status === "suspended" ? "Suspended" : "Active"}
-            </span>
+            <span className={statusClass}>{statusLabel}</span>
           </Field>
           {user.status === "suspended" && (
             <>
@@ -112,6 +120,8 @@ export default async function AdminUserDetailPage({ params }) {
           </div>
         ))}
       </section>
+
+      <DeleteUserControl userId={user.id} email={user.email} disabledReason={deleteDisabledReason} />
     </div>
   );
 }

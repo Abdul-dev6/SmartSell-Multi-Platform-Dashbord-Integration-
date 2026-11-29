@@ -1,21 +1,38 @@
 import mongoose from "mongoose";
 
 // Append-only record of what admins do in the Admin Console: every change
-// (suspend, unsuspend, role grant/removal) and every view of a user's detail
-// page. Entries are never updated or deleted through the model: every
+// (suspend, unsuspend, delete, role grant/removal) and every view of a user's
+// detail page, plus sellers deleting their own account (actor "self").
+// Entries hold user ids only, never a user's email or name (admin-typed
+// reasons that contain them are rejected, see lib/admin/validate.js).
+// Entries are never updated or deleted through the model: every
 // update/delete/replace path throws. (A raw driver call could still bypass
 // this; nothing in the app makes one.)
-export const AUDIT_ACTIONS = ["user.view", "user.suspend", "user.unsuspend", "role.grant", "role.revoke"];
+export const AUDIT_ACTIONS = ["user.view", "user.suspend", "user.unsuspend", "user.delete", "role.grant", "role.revoke"];
+// Outcome of revoking a marketplace's access during account deletion.
+export const REVOKE_OUTCOME = /^(none|revoked|already_revoked|not_supported|failed:[a-z_]+)$/;
+
+const RevokeSchema = new mongoose.Schema(
+  {
+    shopify: { type: String, match: REVOKE_OUTCOME },
+    ebay: { type: String, match: REVOKE_OUTCOME },
+    amazon: { type: String, match: REVOKE_OUTCOME },
+  },
+  { _id: false },
+);
 
 const AdminAuditLogSchema = new mongoose.Schema(
   {
-    // The admin's user id; null when the actor is the CLI (scripts/set-admin.js).
+    // The admin's user id; null when the actor is the CLI (scripts/set-admin.js)
+    // or the user themselves ("self").
     admin: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
-    actor: { type: String, enum: ["admin", "cli"], required: true },
+    actor: { type: String, enum: ["admin", "cli", "self"], required: true },
     action: { type: String, enum: AUDIT_ACTIONS, required: true },
     target: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     reason: { type: String, maxlength: 500 },
     ip: { type: String, maxlength: 64 },
+    // "user.delete" only: what happened to each marketplace's access.
+    revoke: { type: RevokeSchema, default: undefined },
     at: { type: Date, default: Date.now, required: true },
   },
   { versionKey: false },

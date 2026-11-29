@@ -44,8 +44,15 @@ export default async function AdminAuditPage({ searchParams }) {
             {data.entries.map((e) => (
               <tr key={e.id}>
                 <td className="whitespace-nowrap px-4 py-3">{formatDate(e.at)}</td>
-                <td className="px-4 py-3">{e.actor === "cli" ? "CLI (set-admin)" : e.admin?.email || "—"}</td>
-                <td className="px-4 py-3">{AUDIT_ACTION_LABELS[e.action] || e.action}</td>
+                <td className="px-4 py-3">{e.actor === "cli" ? "CLI (set-admin)" : e.actor === "self" ? "The user (self-service)" : e.admin?.email || "—"}</td>
+                <td className="px-4 py-3">
+                  {AUDIT_ACTION_LABELS[e.action] || e.action}
+                  {e.revoke && (
+                    <span className="block text-xs text-slate-500">
+                      Shopify: {e.revoke.shopify || "—"} · eBay: {e.revoke.ebay || "—"} · Amazon: {e.revoke.amazon || "—"}
+                    </span>
+                  )}
+                </td>
                 <td className="px-4 py-3">
                   <Link href={`/admin/users/${e.targetUserId}`} className="font-mono text-xs text-indigo-700 hover:underline">{e.targetUserId}</Link>
                 </td>

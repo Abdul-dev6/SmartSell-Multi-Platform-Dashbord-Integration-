@@ -22,6 +22,7 @@ export const AUDIT_ACTION_LABELS = {
   "user.view": "Viewed user",
   "user.suspend": "Suspended user",
   "user.unsuspend": "Unsuspended user",
+  "user.delete": "Deleted user",
   "role.grant": "Granted admin",
   "role.revoke": "Removed admin",
 };

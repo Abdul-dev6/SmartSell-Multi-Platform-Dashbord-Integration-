@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { HiOutlineBellAlert } from "react-icons/hi2";
 import { CiSettings } from "react-icons/ci";
 import { FaBars } from "react-icons/fa6";
-import { FiUser, FiBell, FiHelpCircle, FiLogOut } from "react-icons/fi";
+import { FiUser, FiBell, FiHelpCircle, FiLogOut, FiTrash2 } from "react-icons/fi";
 import { PanelContext } from "@/components/dashboard/PanelContext";
 import UserInitials from "@/components/dashboard/layout/UserInitials";
 import { useNotifications } from "@/components/dashboard/layout/Notifications";
@@ -23,6 +23,7 @@ const PAGE_TITLES = [
   [/^\/dashboard\/expenses/, "Expenses", "Costs used for profit."],
   [/^\/dashboard\/calendar/, "Calendar", "Your events."],
   [/^\/dashboard\/user/, "Profile", "Your account."],
+  [/^\/dashboard\/settings\/delete-account/, "Delete account", "Permanently delete your SmartSell account."],
 ];
 
 function pageTitle(pathname) {
@@ -106,6 +107,7 @@ function Navbar() {
       },
     },
     { icon: <FiHelpCircle size={15} />, label: "Help & Support", color: "text-slate-600", onClick: () => goTo("/Contact") },
+    { icon: <FiTrash2 size={15} />, label: "Delete my account", color: "text-slate-600", onClick: () => goTo("/dashboard/settings/delete-account") },
     { icon: <FiLogOut size={15} />, label: "Logout", color: "text-red-500", onClick: handleLogout },
   ];
 

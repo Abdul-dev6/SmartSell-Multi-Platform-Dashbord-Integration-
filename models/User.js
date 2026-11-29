@@ -1,7 +1,11 @@
 import mongoose from "mongoose";
 
 export const USER_ROLES = ["seller", "admin"];
-export const USER_STATUSES = ["active", "suspended"];
+// "deleting": account deletion has started (lib/account/deleteUserAccount.js).
+export const USER_STATUSES = ["active", "suspended", "deleting"];
+// Accounts in these states can't sign in, have no valid sessions and don't sync.
+export const BLOCKED_STATUSES = ["suspended", "deleting"];
+export const isBlockedStatus = (status) => BLOCKED_STATUSES.includes(status);
 
 const userschema = new mongoose.Schema(
   {
@@ -25,7 +29,8 @@ const userschema = new mongoose.Schema(
     // returned unless selected, so it can't leak into existing responses.
     role: { type: String, enum: USER_ROLES, default: "seller", immutable: true, select: false },
     // Suspended accounts can't sign in, their sessions end and their syncs
-    // stop. Changed only through the Admin Console (lib/admin/users.js).
+    // stop. Changed only through the Admin Console (lib/admin/users.js) and
+    // account deletion ("deleting", until the document is removed).
     status: { type: String, enum: USER_STATUSES, default: "active" },
     suspendedAt: Date,
     suspendedReason: { type: String, maxlength: 500, select: false },

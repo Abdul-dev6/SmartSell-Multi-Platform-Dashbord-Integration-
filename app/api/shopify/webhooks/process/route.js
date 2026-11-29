@@ -3,6 +3,7 @@ import connectDB from "@/lib/mongodb";
 import { safeEqual } from "@/lib/shopify/oauth";
 import { processDueEvents } from "@/lib/webhooks/queue";
 import { reconcileStaleStores } from "@/lib/shopify/syncStore";
+import { finishPendingDeletions } from "@/lib/account/deleteUserAccount";
 import CronRun, { CRON_RUN_RETENTION_DAYS } from "@/models/CronRun";
 
 const runExpiry = () => new Date(Date.now() + CRON_RUN_RETENTION_DAYS * 86400000);
@@ -14,6 +15,7 @@ export const maxDuration = 60;
 // "Authorization: Bearer <CRON_SECRET>". It retries stored webhook events that
 // failed or were not finished, then re-syncs stores not synced in the last
 // day, which repairs anything a webhook that never arrived would have changed.
+// It also finishes any account deletion that stopped part-way.
 export async function GET(req) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
@@ -28,6 +30,10 @@ export async function GET(req) {
     await connectDB();
     const summary = await processDueEvents({ limit: 500, deadline: startedAt.getTime() + 20000 });
     const reconciliation = await reconcileStaleStores({ deadline: startedAt.getTime() + 30000 });
+    const deletions = await finishPendingDeletions().catch((error) => {
+      logError(req, "pending_deletions_check_failed", error, { message: false });
+      return null;
+    });
     await CronRun.create({
       startedAt,
       finishedAt: new Date(),
@@ -37,7 +43,7 @@ export async function GET(req) {
       reconciliation,
       expiresAt: runExpiry(),
     });
-    logInfo(req, "recovery_worker_finished", { ...summary, reconciliation, durationMs: Date.now() - startedAt.getTime() });
+    logInfo(req, "recovery_worker_finished", { ...summary, reconciliation, deletions, durationMs: Date.now() - startedAt.getTime() });
     return NextResponse.json({ success: true, ...summary, reconciliation });
   } catch (error) {
     await CronRun.create({ startedAt, finishedAt: new Date(), status: "failed", error: error.name, expiresAt: runExpiry() }).catch(() => {});
