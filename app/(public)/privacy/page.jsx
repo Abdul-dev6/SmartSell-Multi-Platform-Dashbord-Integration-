@@ -10,7 +10,7 @@ export const metadata = {
     "How SmartSell collects, uses, protects and deletes seller data, including data from Shopify and eBay.",
 };
 
-const LAST_UPDATED = "29 November 2026";
+const LAST_UPDATED = "30 November 2026";
 const CONTACT_EMAIL = "abdulqadeera584@gmail.com";
 
 const sections = [
@@ -52,7 +52,13 @@ const sections = [
             <strong>Order customer details:</strong> for Shopify orders we
             store only the customer&apos;s name and email so you can see who
             placed an order. We do not store shipping or billing addresses,
-            phone numbers or payment details.
+            phone numbers or payment details. For Shopify (and eBay, if
+            supported) orders, we use the buyer details these platforms
+            provide to show you insights about your own customers, such as
+            repeat buyers and your top customers. This is visible only to
+            you, and we never use it for marketing, advertising or any other
+            purpose. Amazon orders are not included, because SmartSell does
+            not access Amazon buyer information.
           </li>
           <li>
             <strong>Authorization tokens:</strong> the access and refresh
