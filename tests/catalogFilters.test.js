@@ -3,6 +3,7 @@ import {
   CSV_COLUMNS,
   DEFAULT_FILTERS,
   filterRows,
+  filtersFromParams,
   isFiltered,
   locationOptions,
   stockStatus,
@@ -140,5 +141,43 @@ describe("catalog rows include location names", () => {
     ]);
     const { rows: result } = await getInventoryRows(user._id, [store._id], storesById);
     expect(result[0]).toMatchObject({ location_id: "7", location_name: "Main Warehouse", shop: "loc-test.myshopify.com" });
+  });
+});
+
+describe("Missing cost filter", () => {
+  const costRows = [
+    row({ title: "Costed", cost: 4 }),
+    row({ title: "Zero cost", cost: 0 }),
+    row({ title: "No cost", cost: null }),
+    row({ title: "Older row without the field" }),
+    row({ title: "eBay listing", marketplace: "ebay", cost: null }),
+  ];
+
+  it("keeps only Shopify variants without a Cost per item (0 counts as set; eBay has no cost)", () => {
+    expect(filterRows(costRows, { ...DEFAULT_FILTERS, cost: "missing" }).map((r) => r.title).sort()).toEqual(["No cost", "Older row without the field"]);
+    expect(filterRows(costRows, DEFAULT_FILTERS)).toHaveLength(5);
+    expect(isFiltered({ ...DEFAULT_FILTERS, cost: "missing" })).toBe(true);
+  });
+
+  it("can be set from the URL, ignoring unknown values", () => {
+    expect(filtersFromParams(new URLSearchParams("cost=missing"))).toEqual({ cost: "missing" });
+    expect(filtersFromParams(new URLSearchParams("cost=bogus"))).toEqual({});
+    expect(filtersFromParams(new URLSearchParams(""))).toEqual({});
+  });
+
+  it("catalog rows carry each variant's cost from Shopify", async () => {
+    await resetDatabase();
+    await Shopifystore.init();
+    const user = await createUser();
+    const store = await linkStore({ userId: user._id, shop: "cost-test.myshopify.com", accessToken: "t", scope: "" });
+    await upsertShopifyProducts(store, [
+      shopifyProduct(1, { variants: [{ id: 10, inventory_item_id: 100, unit_cost: 4.5 }] }),
+      shopifyProduct(2, { variants: [{ id: 20, inventory_item_id: 200, unit_cost: null }] }),
+    ]);
+    const { rows: result } = await getInventoryRows(user._id, [store._id]);
+    const costOf = (variantId) => result.find((r) => String(r.variant_id) === String(variantId)).cost;
+    expect(costOf(10)).toBe(4.5);
+    expect(costOf(20)).toBeNull();
+    expect(filterRows(result, { ...DEFAULT_FILTERS, cost: "missing" }).map((r) => String(r.variant_id))).toEqual(["20"]);
   });
 });

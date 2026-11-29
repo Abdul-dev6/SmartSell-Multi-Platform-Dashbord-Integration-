@@ -13,6 +13,9 @@ export const STOCK_LABELS = {
 
 export const STATUS_LABELS = { active: "Active", draft: "Draft", archived: "Archived" };
 
+// "missing": Shopify variants without a Cost per item (eBay has no cost).
+export const COST_LABELS = { missing: "Missing cost" };
+
 // Rows carry `marketplace`; rows without one are Shopify (older responses).
 export const MARKETPLACE_OPTIONS = [
   { value: "shopify", label: "Shopify only" },
@@ -37,8 +40,15 @@ export const DEFAULT_FILTERS = {
   location: "all",
   stock: "all",
   marketplace: "all",
+  cost: "all",
   sort: "title",
 };
+
+// Filter values that can be set from the URL (e.g. ?cost=missing).
+export function filtersFromParams(params) {
+  const cost = params?.get?.("cost");
+  return cost && COST_LABELS[cost] ? { cost } : {};
+}
 
 export function stockStatus(available) {
   if (typeof available !== "number") return "untracked";
@@ -106,6 +116,7 @@ export function filterRows(rows, filters = DEFAULT_FILTERS) {
     if (f.location !== "all" && row.location_id !== f.location) return false;
     if (f.stock !== "all" && stockStatus(row.available) !== f.stock) return false;
     if (f.marketplace !== "all" && marketplaceOf(row) !== f.marketplace) return false;
+    if (f.cost === "missing" && !(marketplaceOf(row) === "shopify" && (row.cost === null || row.cost === undefined))) return false;
     return true;
   });
 

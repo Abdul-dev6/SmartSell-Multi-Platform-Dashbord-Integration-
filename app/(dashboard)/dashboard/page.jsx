@@ -4,7 +4,9 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { FaArrowTrendUp } from "react-icons/fa6";
 
+import Link from "next/link";
 import StatCard from "@/components/dashboard/overview/StatCard";
+import { ROI_INFO, roiCardContent } from "@/components/dashboard/overview/roiCard";
 import { LuChartNoAxesCombined } from "react-icons/lu";
 import { MdOutlineInsertChart } from "react-icons/md";
 import { LuChartSpline } from "react-icons/lu";
@@ -38,6 +40,7 @@ function Dashboard() {
   const change = summary?.selectedChange;
   const label = summary?.period?.label;
   const comparison = change ? "vs previous month" : "";
+  const roiCard = roiCardContent(figures?.roi);
 
   const cards = figures
     ? [
@@ -63,12 +66,36 @@ function Dashboard() {
           icon: LuChartSpline,
         },
         {
-          title: `Expenses (${label})`,
-          value: formatMoney(figures.expense, currency),
-          percentage: change?.expense ?? null,
+          // ROI from the units sold that have a cost only; "—" when fewer
+          // than half of them do (lib/analytics/dashboard.js, roiOf).
+          title: `ROI (${label})`,
+          value: roiCard.value,
+          percentage: change?.roiPoints ?? null,
+          unit: " pts",
           month: comparison,
           icon: LuChartNoAxesCombined,
-          goodWhenUp: false,
+          info: ROI_INFO,
+          footer: (
+            <>
+              <span>{roiCard.note}</span>
+              {roiCard.action?.style === "link" && (
+                <>
+                  {" · "}
+                  <Link href={roiCard.action.href} className="font-medium text-indigo-600 underline hover:text-indigo-800">
+                    {roiCard.action.label}
+                  </Link>
+                </>
+              )}
+              {roiCard.action?.style === "button" && (
+                <Link
+                  href={roiCard.action.href}
+                  className="mt-2 inline-block rounded-lg bg-indigo-600 px-3 py-1.5 font-medium text-white hover:bg-indigo-700"
+                >
+                  {roiCard.action.label}
+                </Link>
+              )}
+            </>
+          ),
         },
       ]
     : [];

@@ -14,6 +14,7 @@ import { upsertShopifyProducts } from "@/lib/shopify/syncProduct";
 import { refreshOrderFees } from "@/lib/shopify/orderFees";
 import { getActiveStores } from "@/lib/catalog";
 import { getDashboardSummary, parsePeriod } from "@/lib/analytics/dashboard";
+import { roiCardContent } from "@/components/dashboard/overview/roiCard";
 import { validateProductInput } from "@/lib/products/validation";
 import { sessionStatus } from "@/lib/auth/sessionStatus";
 import { nextCount } from "@/components/dashboard/shared/useIncrementalList";
@@ -199,6 +200,78 @@ describe("calculated expenses", () => {
     expect(summary.selectedChange.revenue).toBeCloseTo(66.67, 1);
     // Oct: 3 × 4
     expect(summary.monthly.find((m) => m.month === "Oct").expense).toBe(12);
+    // ROI counts only units with a cost. Nov: 2 of 3 units (67%) → revenue
+    // 2 × 10 = 20, cost 2 × 4 = 8 plus their fee share 1.75 × 20/50 = 0.7 →
+    // (20 − 8.7) / 8.7 = 129.89%. Oct: 3 of 3 → (30 − 12) / 12 = 150%.
+    expect(summary.selected.roi).toEqual({ value: 129.89, status: "partial", costedUnits: 2, totalUnits: 3 });
+    expect(summary.selected.Roi).toBe(129.89);
+    expect(summary.monthly.find((m) => m.month === "Oct").roi).toEqual({ value: 150, status: "complete", costedUnits: 3, totalUnits: 3 });
+    // The change is in percentage points, not a percent of a percent.
+    expect(summary.selectedChange.roiPoints).toBe(-20.11);
+  });
+
+  // One month of sales: `costs` gives each product's Cost per item (null =
+  // not set); each order sells `quantity` units of one product at 10.
+  async function roiFor(costs, sales) {
+    const ctx = await setup();
+    await upsertShopifyProducts(
+      ctx.store,
+      costs.map((cost, i) => shopifyProduct(i + 1, { variants: [{ id: (i + 1) * 10, inventory_item_id: (i + 1) * 100, unit_cost: cost }] })),
+    );
+    await upsertShopifyOrders(
+      ctx.store,
+      sales.map(([product, quantity], i) =>
+        shopifyOrder(i + 1, {
+          created_at: "2026-11-02T10:00:00Z",
+          currency: "USD",
+          current_total_price: String(quantity * 10),
+          line_items: [{ product_id: product, variant_id: product * 10, quantity, price: "10.00", fulfillable_quantity: 0 }],
+        }),
+      ),
+    );
+    const summary = await getDashboardSummary(ctx.user._id, await getActiveStores(ctx.user._id), { now: new Date("2026-11-03T00:00:00Z"), period: "2026-11" });
+    return summary.selected.roi;
+  }
+
+  it("ROI with full cost coverage uses every unit", async () => {
+    // 10 units at 10, cost 4 each: (100 − 40) / 40 = 150%.
+    expect(await roiFor([4], [[1, 10]])).toEqual({ value: 150, status: "complete", costedUnits: 10, totalUnits: 10 });
+  });
+
+  it("ROI with partial coverage uses only the units that have a cost", async () => {
+    // 6 costed units (cost 5) + 4 without a cost: (60 − 30) / 30 = 100%.
+    // Counting the 4 as free would have given (100 − 30) / 30 = 233%.
+    expect(await roiFor([5, null], [[1, 6], [2, 4]])).toEqual({ value: 100, status: "partial", costedUnits: 6, totalUnits: 10 });
+    // Exactly half is enough.
+    expect((await roiFor([5, null], [[1, 5], [2, 5]])).status).toBe("partial");
+  });
+
+  it("ROI is withheld when fewer than half the units sold have a cost, or none do", async () => {
+    expect(await roiFor([5, null], [[1, 2], [2, 8]])).toEqual({ value: null, status: "insufficient_costs", costedUnits: 2, totalUnits: 10 });
+    expect(await roiFor([null], [[1, 10]])).toEqual({ value: null, status: "insufficient_costs", costedUnits: 0, totalUnits: 10 });
+    expect(await roiFor([0], [[1, 3]])).toEqual({ value: null, status: "zero_cost", costedUnits: 3, totalUnits: 3 });
+    expect(await roiFor([4], [])).toEqual({ value: null, status: "no_sales", costedUnits: 0, totalUnits: 0 });
+  });
+
+  it("the ROI card shows the coverage and asks for missing costs", () => {
+    expect(roiCardContent({ value: 150, status: "complete", costedUnits: 10, totalUnits: 10 })).toEqual({
+      value: "150%",
+      note: "Based on all 10 units sold",
+      action: null,
+    });
+    expect(roiCardContent({ value: 100, status: "partial", costedUnits: 6, totalUnits: 10 })).toEqual({
+      value: "100%",
+      note: "Based on 6 of 10 units sold",
+      action: { label: "Add missing costs", href: "/dashboard/ecommerce/product?cost=missing", style: "link" },
+    });
+    expect(roiCardContent({ value: null, status: "insufficient_costs", costedUnits: 2, totalUnits: 10 })).toEqual({
+      value: "—",
+      note: "Only 2 of 10 units sold have a cost",
+      action: { label: "Add product costs", href: "/dashboard/ecommerce/product?cost=missing", style: "button" },
+    });
+    expect(roiCardContent({ value: null, status: "insufficient_costs", costedUnits: 0, totalUnits: 1 }).note).toBe("Only 0 of 1 unit sold has a cost");
+    expect(roiCardContent({ value: null, status: "no_sales", costedUnits: 0, totalUnits: 0 })).toEqual({ value: "—", note: "No units sold in this period", action: null });
+    expect(roiCardContent(undefined).value).toBe("—");
   });
 
   it("period parsing and the summary route", async () => {

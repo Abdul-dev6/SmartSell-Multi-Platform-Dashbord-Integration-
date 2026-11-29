@@ -14,6 +14,7 @@ import useApiData from "@/components/dashboard/shared/useApiData";
 import NeedsAttention from "@/components/dashboard/products/NeedsAttention";
 import AmazonSandboxProducts from "@/components/dashboard/products/AmazonSandboxProducts";
 import useCatalogFilters from "@/components/dashboard/shared/useCatalogFilters";
+import { filtersFromParams } from "@/components/dashboard/shared/catalogFilters";
 
 export default function ProductsPage() {
   return (
@@ -23,20 +24,23 @@ export default function ProductsPage() {
   );
 }
 
-// Remounts when the navbar search changes, so the new query applies.
+// Remounts when the navbar search or a filter link (?cost=missing) changes,
+// so the new values apply.
 function ProductsWithQuery() {
-  const q = useSearchParams().get("q") || "";
-  return <ProductsContent key={q} initialQuery={q} />;
+  const params = useSearchParams();
+  const q = params.get("q") || "";
+  const initialFilters = filtersFromParams(params);
+  return <ProductsContent key={`${q}|${initialFilters.cost || ""}`} initialQuery={q} initialFilters={initialFilters} />;
 }
 
-function ProductsContent({ initialQuery }) {
+function ProductsContent({ initialQuery, initialFilters }) {
   // Also asks for Amazon Sandbox sample rows; the server adds them only where
   // the Sandbox viewer is enabled (never in a production build).
   const { body, error, loading, reload } = useApiData("/api/inventory?include=amazonSandbox");
   const ProductData = useMemo(() => body?.data || [], [body]);
   // Sandbox sample rows are listed, but not counted as real products.
   const realProducts = useMemo(() => ProductData.filter((row) => !row.sample), [ProductData]);
-  const { filters, setFilters, filtered, options } = useCatalogFilters(ProductData, initialQuery);
+  const { filters, setFilters, filtered, options } = useCatalogFilters(ProductData, initialQuery, initialFilters);
 
   return (
     <motion.div
