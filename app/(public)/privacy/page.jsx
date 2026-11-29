@@ -52,9 +52,9 @@ const sections = [
             <strong>Order customer details:</strong> for Shopify orders we
             store only the customer&apos;s name and email so you can see who
             placed an order. We do not store shipping or billing addresses,
-            phone numbers or payment details. For Shopify (and eBay, if
-            supported) orders, we use the buyer details these platforms
-            provide to show you insights about your own customers, such as
+            phone numbers or payment details. For Shopify orders, we use the
+            buyer details Shopify provides to show you insights about your
+            own customers, such as
             repeat buyers and your top customers. This is visible only to
             you, and we never use it for marketing, advertising or any other
             purpose. Amazon orders are not included, because SmartSell does
