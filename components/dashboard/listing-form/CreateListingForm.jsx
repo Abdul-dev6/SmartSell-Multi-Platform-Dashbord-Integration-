@@ -240,6 +240,11 @@ export default function CreateListingForm({ product = null }) {
               Edit this product
             </Link>
           )}
+          {saved.product?.id && (
+            <Link href={`/dashboard/ecommerce/amazon?tab=listings&fromProduct=${saved.product.id}`} className="rounded-xl border border-emerald-700 px-4 py-2 hover:bg-emerald-100">
+              Also list on Amazon
+            </Link>
+          )}
         </div>
       </div>
     );

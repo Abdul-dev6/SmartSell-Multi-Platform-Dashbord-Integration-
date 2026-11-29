@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import LoadState from "@/components/dashboard/shared/LoadState";
 import useApiData from "@/components/dashboard/shared/useApiData";
+import { amazonPrefillFromProduct } from "@/components/dashboard/amazon/prefillFromShopify";
 import { amazonRequest, Badge, Card, inputClass, Issues, money, Pager, SUBMISSION_LABEL, SUBMISSION_TONE } from "@/components/dashboard/amazon/shared";
 
 // Amazon listings: search, filters, pagination, create, edit, close and delete.
@@ -13,7 +14,8 @@ import { amazonRequest, Badge, Card, inputClass, Issues, money, Pager, SUBMISSIO
 const CONDITIONS = ["new_new", "new_open_box", "used_like_new", "used_very_good", "used_good", "used_acceptable", "refurbished_refurbished"];
 const lines = (text) => text.split("\n").map((l) => l.trim()).filter(Boolean);
 
-function ListingForm({ account, listing, onClose, onSaved }) {
+// `prefill` (new listings only): values copied from a Shopify product.
+function ListingForm({ account, listing, prefill = null, onClose, onSaved }) {
   const editing = Boolean(listing);
   const firstMarket = account.marketplaceIds[0] || "";
   const [form, setForm] = useState({
@@ -33,6 +35,7 @@ function ListingForm({ account, listing, onClose, onSaved }) {
     price: listing?.price ?? "",
     quantity: listing?.quantity ?? "",
     attributes: "",
+    ...(!listing && prefill ? prefill : {}),
   });
   const [typeQuery, setTypeQuery] = useState("");
   const [types, setTypes] = useState([]);
@@ -207,9 +210,33 @@ function ListingForm({ account, listing, onClose, onSaved }) {
   );
 }
 
-export default function ListingsTab({ account, onNotice }) {
+// `prefillProductId` (optional): a SmartSell Shopify product to copy into a
+// new Amazon listing ("Also list on Amazon").
+export default function ListingsTab({ account, onNotice, prefillProductId = null }) {
   const [filters, setFilters] = useState({ q: "", status: "", marketplaceId: "", fulfillment: "", page: 1 });
-  const [form, setForm] = useState(null); // null | { listing?: ... }
+  const [form, setForm] = useState(null); // null | { listing?: ..., prefill?: ... }
+
+  useEffect(() => {
+    if (!prefillProductId) return;
+    let active = true;
+    fetch(`/api/products/${prefillProductId}`, { cache: "no-store" })
+      .then(async (r) => {
+        const data = await r.json().catch(() => ({}));
+        if (!active) return;
+        if (r.ok && data.product) {
+          setForm({ prefill: amazonPrefillFromProduct(data.product) });
+          onNotice({ type: "success", text: `Copied “${data.product.title}” from Shopify. Choose the Amazon product type and check the details before creating the listing.` });
+        } else {
+          onNotice({ type: "error", text: data.message || "Could not load the Shopify product to copy." });
+        }
+      })
+      .catch(() => active && onNotice({ type: "error", text: "Could not load the Shopify product to copy." }));
+    return () => {
+      active = false;
+    };
+    // Runs once for the product in the link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefillProductId]);
   const [expanded, setExpanded] = useState(null);
   const [busyId, setBusyId] = useState(null);
   const qs = new URLSearchParams({ accountId: account.id, page: String(filters.page), ...Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && k !== "page")) });
@@ -317,6 +344,7 @@ export default function ListingsTab({ account, onNotice }) {
         <ListingForm
           account={account}
           listing={form.listing}
+          prefill={form.prefill}
           onClose={() => setForm(null)}
           onSaved={(listing) => {
             setForm(null);

@@ -7,6 +7,7 @@ import { FaArrowTrendUp } from "react-icons/fa6";
 import Link from "next/link";
 import StatCard from "@/components/dashboard/overview/StatCard";
 import { ROI_INFO, roiCardContent } from "@/components/dashboard/overview/roiCard";
+import HealthScoreCard from "@/components/dashboard/analytics/HealthScoreCard";
 import { LuChartNoAxesCombined } from "react-icons/lu";
 import { MdOutlineInsertChart } from "react-icons/md";
 import { LuChartSpline } from "react-icons/lu";
@@ -172,6 +173,9 @@ function Dashboard() {
         ))}
       </div>
 
+
+      {/* ── Business health score ── */}
+      <HealthScoreCard />
 
       {/* ── Charts Row ── */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">

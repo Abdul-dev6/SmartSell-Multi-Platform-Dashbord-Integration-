@@ -15,12 +15,17 @@ import UserInitials from "@/components/dashboard/layout/UserInitials";
 
 const ECOMMERCE_LINKS = [
   { label: "Products", href: "/dashboard/ecommerce/product" },
+  { label: "Orders", href: "/dashboard/ecommerce/orders" },
   { label: "Listings", href: "/dashboard/ecommerce/listing" },
   { label: "Integrations", href: "/dashboard/ecommerce/integration" },
   { label: "Inventory", href: "/dashboard/ecommerce/inventory" },
 ];
 
-const ANALYSIS_LINKS = [{ label: "Reports", href: "/dashboard/analysis/reports" }];
+const ANALYSIS_LINKS = [
+  { label: "Reports", href: "/dashboard/analysis/reports" },
+  { label: "Product performance", href: "/dashboard/analysis/products" },
+  { label: "Customers", href: "/dashboard/analysis/customers" },
+];
 
 const OTHER_LINKS = [
   { icon: FaRegUser, label: "Profile", href: "/dashboard/user" },

@@ -4,6 +4,7 @@ import { YearlyOverviewChart } from "@/components/dashboard/overview/YearlyOverv
 import { OrderValueChart } from "@/components/dashboard/overview/OrderValueChart";
 import FinancialOverviewChart from "@/components/dashboard/overview/FinancialOverviewChart";
 import LoadState from "@/components/dashboard/shared/LoadState";
+import WeeklySalesChart from "@/components/dashboard/analytics/WeeklySalesChart";
 import useApiData from "@/components/dashboard/shared/useApiData";
 
 function Reports() {
@@ -40,6 +41,9 @@ function Reports() {
       {summary?.definitions?.revenue && (
         <p className="text-xs text-slate-500">{summary.definitions.revenue}</p>
       )}
+
+      {/* ── Weekly sales (Shopify + Amazon) ── */}
+      <WeeklySalesChart />
 
       {/* ── Full-width Yearly Overview Chart ── */}
       <div className="w-full">

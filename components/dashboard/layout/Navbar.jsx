@@ -14,14 +14,17 @@ import { useNotifications } from "@/components/dashboard/layout/Notifications";
 const PAGE_TITLES = [
   [/^\/dashboard\/?$/, "Dashboard", "Welcome back! Here's what's happening today."],
   [/^\/dashboard\/analysis\/reports/, "Reports", "Orders, revenue and order value."],
+  [/^\/dashboard\/analysis\/products/, "Product performance", "Best sellers on Shopify and Amazon."],
+  [/^\/dashboard\/analysis\/customers/, "Customers", "Who buys, how often and when."],
   [/^\/dashboard\/ecommerce\/product\/[^/]+\/edit/, "Edit product", "Changes are saved to Shopify."],
   [/^\/dashboard\/ecommerce\/product/, "Products", "Your synced Shopify products."],
   [/^\/dashboard\/ecommerce\/listing\/create-listing/, "Create listing", "Publish a new product to Shopify."],
   [/^\/dashboard\/ecommerce\/listing/, "Listings", "Your Shopify listings."],
   [/^\/dashboard\/ecommerce\/inventory/, "Inventory", "Stock levels by location."],
+  [/^\/dashboard\/ecommerce\/orders/, "Orders", "Shopify and Amazon orders in one place."],
   [/^\/dashboard\/ecommerce\/integration/, "Integrations", "Connected stores and live updates."],
   [/^\/dashboard\/expenses/, "Expenses", "Costs used for profit."],
-  [/^\/dashboard\/calendar/, "Calendar", "Your events."],
+  [/^\/dashboard\/calendar/, "Calendar", "Your events and tasks."],
   [/^\/dashboard\/user/, "Profile", "Your account."],
   [/^\/dashboard\/settings\/delete-account/, "Delete account", "Permanently delete your SmartSell account."],
 ];

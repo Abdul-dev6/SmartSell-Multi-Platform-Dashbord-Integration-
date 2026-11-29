@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import LoadState from "@/components/dashboard/shared/LoadState";
 import useApiData from "@/components/dashboard/shared/useApiData";
 import { ListProgress, useIncrementalList } from "@/components/dashboard/shared/useIncrementalList";
+import TasksPanel from "@/components/dashboard/calendar/TasksPanel";
 
 /* ── constants ── */
 const MONTHS = [
@@ -442,6 +443,7 @@ export default function UpcomingEvents() {
 
   return (
     <div className="min-h-screen bg-slate-100 p-6">
+      <TasksPanel />
       {modal && (
         <Modal
           prefillDate={prefill}

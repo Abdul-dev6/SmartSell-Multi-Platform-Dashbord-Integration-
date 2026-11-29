@@ -23,7 +23,9 @@ const TABS = [
 export default function AmazonDashboard() {
   const params = useSearchParams();
   const { body, error, loading, reload } = useApiData("/api/amazon/status");
-  const [tab, setTab] = useState("overview");
+  // ?tab=listings&fromProduct=<id> opens a new listing copied from Shopify.
+  const fromProduct = /^[0-9a-f]{24}$/i.test(params.get("fromProduct") || "") ? params.get("fromProduct") : null;
+  const [tab, setTab] = useState(() => (fromProduct || params.get("tab") === "listings" ? "listings" : "overview"));
   const [chosen, setChosen] = useState(params.get("accountId"));
   const [notice, setNotice] = useState(null);
   const accounts = body?.accounts || [];
@@ -84,7 +86,7 @@ export default function AmazonDashboard() {
           </nav>
           <div className="mt-5" key={`${account.id}-${tab}`}>
             {tab === "overview" && <OverviewTab account={account} />}
-            {tab === "listings" && <ListingsTab account={account} onNotice={setNotice} />}
+            {tab === "listings" && <ListingsTab account={account} onNotice={setNotice} prefillProductId={fromProduct} />}
             {tab === "pricing" && <PricingTab account={account} onNotice={setNotice} />}
             {tab === "inventory" && <InventoryTab account={account} onNotice={setNotice} />}
             {tab === "orders" && <OrdersTab account={account} />}

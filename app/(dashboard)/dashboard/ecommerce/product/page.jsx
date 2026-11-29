@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Suspense, useMemo } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import ProductHeader from "@/components/dashboard/products/ProductHeader";
@@ -15,6 +15,7 @@ import NeedsAttention from "@/components/dashboard/products/NeedsAttention";
 import AmazonSandboxProducts from "@/components/dashboard/products/AmazonSandboxProducts";
 import useCatalogFilters from "@/components/dashboard/shared/useCatalogFilters";
 import { filtersFromParams } from "@/components/dashboard/shared/catalogFilters";
+import BulkActionsBar from "@/components/dashboard/products/BulkActionsBar";
 
 export default function ProductsPage() {
   return (
@@ -41,6 +42,25 @@ function ProductsContent({ initialQuery, initialFilters }) {
   // Sandbox sample rows are listed, but not counted as real products.
   const realProducts = useMemo(() => ProductData.filter((row) => !row.sample), [ProductData]);
   const { filters, setFilters, filtered, options } = useCatalogFilters(ProductData, initialQuery, initialFilters);
+  // Bulk actions: selected Shopify products (by SmartSell product id).
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const titles = useMemo(() => new Map(ProductData.map((r) => [r.local_id, r.title])), [ProductData]);
+  const toggleSelect = (id) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const toggleAll = (ids, checked) =>
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (checked) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
 
   return (
     <motion.div
@@ -81,7 +101,16 @@ function ProductsContent({ initialQuery, initialFilters }) {
         total={ProductData.length}
       />
 
-      <ProductTable ProductData={filtered} onChanged={reload} />
+      <BulkActionsBar selectedIds={selectedIds} titles={titles} onDone={reload} onClear={() => setSelectedIds(new Set())} />
+
+      <ProductTable
+        ProductData={filtered}
+        onChanged={reload}
+        selectable
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelect}
+        onToggleAll={toggleAll}
+      />
       {ProductData.length > 0 && filtered.length === 0 && (
         <p className="mt-4 text-sm text-slate-500">No products match your filters.</p>
       )}

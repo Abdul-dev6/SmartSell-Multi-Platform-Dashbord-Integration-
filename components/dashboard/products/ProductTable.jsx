@@ -12,7 +12,11 @@ import { ListProgress, useIncrementalList } from "@/components/dashboard/shared/
 
 // Shared by the Products, Listing and Inventory pages. `showLocation` adds
 // the stock location, the exact quantity and the last update (Inventory).
-export default function ProductTable({ ProductData = [], onChanged, showLocation = false }) {
+// Optional selection for bulk actions (off unless `selectable`): Shopify
+// products only, selected by product (all of a product's rows together).
+export const isBulkSelectable = (item) => (item.marketplace || "shopify") === "shopify" && Boolean(item.local_id) && !item.sample;
+
+export default function ProductTable({ ProductData = [], onChanged, showLocation = false, selectable = false, selectedIds = null, onToggleSelect, onToggleAll }) {
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState(null);
   const { visible, setRoot, setSentinel, shown, total, hasMore } = useIncrementalList(ProductData);
@@ -70,6 +74,20 @@ export default function ProductTable({ ProductData = [], onChanged, showLocation
       <table className="w-full min-w-[920px]">
         <thead className="sticky top-0 z-10 bg-slate-100">
           <tr>
+            {selectable && (
+              <th className="w-10 pl-4 text-left">
+                <input
+                  type="checkbox"
+                  aria-label="Select all Shopify products shown"
+                  className="h-4 w-4 accent-indigo-600"
+                  checked={(() => {
+                    const ids = [...new Set(visible.filter(isBulkSelectable).map((i) => i.local_id))];
+                    return ids.length > 0 && ids.every((id) => selectedIds?.has(id));
+                  })()}
+                  onChange={(e) => onToggleAll?.([...new Set(visible.filter(isBulkSelectable).map((i) => i.local_id))], e.target.checked)}
+                />
+              </th>
+            )}
             <th className="px-6 py-4 text-left">Product</th>
 
             <th className="text-left">SKU</th>
@@ -99,6 +117,19 @@ export default function ProductTable({ ProductData = [], onChanged, showLocation
               }}
               className="border-b"
             >
+              {selectable && (
+                <td className="w-10 pl-4">
+                  {isBulkSelectable(item) && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${item.title}`}
+                      className="h-4 w-4 accent-indigo-600"
+                      checked={Boolean(selectedIds?.has(item.local_id))}
+                      onChange={() => onToggleSelect?.(item.local_id)}
+                    />
+                  )}
+                </td>
+              )}
               <td className="px-6 py-5">
                 <div className="flex items-center gap-4">
                   <ProductThumb src={item.image} alt={item.title} />
