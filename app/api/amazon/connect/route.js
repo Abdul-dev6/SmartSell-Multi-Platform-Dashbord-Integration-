@@ -15,7 +15,7 @@ export async function GET(req) {
     const user = await GetCurrentUser(req);
     if (!user) {
       const login = new URL("/Login", req.url);
-      login.searchParams.set("next", "/Panel/Ecommerce/Integration");
+      login.searchParams.set("next", "/dashboard/ecommerce/integration");
       return noReferrer(NextResponse.redirect(login));
     }
     // Each request stores a state record: limit them per user.

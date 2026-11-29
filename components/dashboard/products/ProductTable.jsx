@@ -197,8 +197,8 @@ export default function ProductTable({ ProductData = [], onChanged, showLocation
                     <Link
                       href={
                         item.marketplace === "ebay"
-                          ? `/Panel/Ecommerce/Product/ebay/${item.local_id}/edit`
-                          : `/Panel/Ecommerce/Product/${item.local_id}/edit`
+                          ? `/dashboard/ecommerce/product/ebay/${item.local_id}/edit`
+                          : `/dashboard/ecommerce/product/${item.local_id}/edit`
                       }
                       className="rounded-lg bg-yellow-100 p-2 hover:bg-yellow-200"
                       aria-label={`Edit ${item.title}`}

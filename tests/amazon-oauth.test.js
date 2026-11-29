@@ -132,7 +132,7 @@ describe("log-in URI", () => {
     const { cookie } = await signedIn();
     for (const bad of ["https://evil.example.com/apps/authorize/confirm/x", "http://sellercentral.amazon.com/apps/authorize/confirm/x", "https://amazon.com.evil.io/apps/authorize/confirm/x", "https://sellercentral.amazon.com/other"]) {
       const res = await login(get(`/api/amazon/login?amazon_callback_uri=${encodeURIComponent(bad)}&amazon_state=s&selling_partner_id=${SELLER}`, cookie));
-      expect(loc(res).pathname).toBe("/Panel/Ecommerce/Integration");
+      expect(loc(res).pathname).toBe("/dashboard/ecommerce/integration");
       expect(amazonError(res)).toBe("invalid_request");
     }
     expect(await AmazonOAuthState.countDocuments()).toBe(0);
@@ -141,7 +141,7 @@ describe("log-in URI", () => {
   it("asks a signed-out seller to sign in first", async () => {
     const { res } = await loginStep(null);
     expect(loc(res).pathname).toBe("/Login");
-    expect(loc(res).searchParams.get("next")).toBe("/Panel/Ecommerce/Integration?amazon_error=sign_in_required");
+    expect(loc(res).searchParams.get("next")).toBe("/dashboard/ecommerce/integration?amazon_error=sign_in_required");
   });
 
   it("refuses a seller already linked to another SmartSell user", async () => {
@@ -157,7 +157,7 @@ describe("callback (redirect URI)", () => {
     const { user, cookie } = await signedIn();
     const { state } = await loginStep(cookie);
     const res = await callbackWith(cookie, { state });
-    expect(loc(res).pathname).toBe("/Panel/Ecommerce/Integration");
+    expect(loc(res).pathname).toBe("/dashboard/ecommerce/integration");
     expect(loc(res).searchParams.get("amazon")).toBe("connected");
     expect(res.headers.get("referrer-policy")).toBe("no-referrer");
 

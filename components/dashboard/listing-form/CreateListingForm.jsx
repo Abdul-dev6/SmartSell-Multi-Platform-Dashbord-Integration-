@@ -204,7 +204,7 @@ export default function CreateListingForm({ product = null }) {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(apiErrorText(response, data, "Delete failed."));
-      router.push("/Panel/Ecommerce/Product");
+      router.push("/dashboard/ecommerce/product");
     } catch (error) {
       setMessage({ type: "error", text: error.message });
       setLoading(false);
@@ -232,11 +232,11 @@ export default function CreateListingForm({ product = null }) {
         )}
         <ImageResults results={saved.imageResults} />
         <div className="mt-4 flex flex-wrap gap-3 text-sm font-medium">
-          <Link href="/Panel/Ecommerce/Product" className="rounded-xl bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800">
+          <Link href="/dashboard/ecommerce/product" className="rounded-xl bg-emerald-700 px-4 py-2 text-white hover:bg-emerald-800">
             Go to products
           </Link>
           {saved.product?.id && (
-            <Link href={`/Panel/Ecommerce/Product/${saved.product.id}/edit`} className="rounded-xl border border-emerald-700 px-4 py-2 hover:bg-emerald-100">
+            <Link href={`/dashboard/ecommerce/product/${saved.product.id}/edit`} className="rounded-xl border border-emerald-700 px-4 py-2 hover:bg-emerald-100">
               Edit this product
             </Link>
           )}
@@ -317,7 +317,7 @@ export default function CreateListingForm({ product = null }) {
 
         <ActionButtons
           loading={loading}
-          onCancel={() => router.push(isEdit ? "/Panel/Ecommerce/Product" : "/Panel/Ecommerce/Listing")}
+          onCancel={() => router.push(isEdit ? "/dashboard/ecommerce/product" : "/dashboard/ecommerce/listing")}
           onSaveDraft={isEdit ? null : () => submit("draft")}
           onPublish={() => submit(isEdit ? null : "active")}
           publishLabel={isEdit ? "Save Changes" : "Publish Product"}

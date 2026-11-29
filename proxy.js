@@ -1,14 +1,46 @@
 import { NextResponse } from "next/server";
 import { clearSessionCookie, SESSION_COOKIE } from "./lib/jwt";
-import { DEFAULT_AFTER_LOGIN } from "./lib/auth/nextPath";
-import { sessionStatus } from "./lib/auth/sessionStatus";
+import { homeFor } from "./lib/auth/nextPath";
+import { sessionInfo } from "./lib/auth/sessionStatus";
 import { isCrossSiteRequest } from "./lib/security/csrf";
 import { REQUEST_ID_HEADER } from "./lib/observability/log";
 
 const AUTH_PAGES = ["/Login", "/Signup"];
 
+// The seller's panel moved from /Panel/... to /dashboard/... with lowercase
+// segments. Old links (bookmarks, emails, marketplace settings) get a
+// permanent redirect; any /Panel page not listed goes to the dashboard home.
+const PANEL_REDIRECTS = {
+  "/Panel": "/dashboard",
+  "/Panel/Dashboard": "/dashboard",
+  "/Panel/Analysis/Reports": "/dashboard/analysis/reports",
+  "/Panel/Calendar": "/dashboard/calendar",
+  "/Panel/User": "/dashboard/user",
+  "/Panel/Ecommerce/Integration": "/dashboard/ecommerce/integration",
+  "/Panel/Ecommerce/Inventory": "/dashboard/ecommerce/inventory",
+  "/Panel/Ecommerce/Listing": "/dashboard/ecommerce/listing",
+  "/Panel/Ecommerce/Listing/CreateListing": "/dashboard/ecommerce/listing/create-listing",
+  "/Panel/Ecommerce/Product": "/dashboard/ecommerce/product",
+  "/Panel/Ecommerce/Amazon": "/dashboard/ecommerce/amazon",
+  "/Panel/Ecommerce/AmazonSandbox": "/dashboard/ecommerce/amazon-sandbox",
+};
+const PANEL_PRODUCT_EDIT = /^\/Panel\/Ecommerce\/Product\/(ebay\/)?([A-Za-z0-9_-]+)\/edit$/;
+
+export function panelRedirectTarget(pathname) {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  if (PANEL_REDIRECTS[path]) return PANEL_REDIRECTS[path];
+  const edit = PANEL_PRODUCT_EDIT.exec(path);
+  if (edit) return `/dashboard/ecommerce/product/${edit[1] || ""}${edit[2]}/edit`;
+  return "/dashboard";
+}
+
 export async function proxy(req) {
   const { pathname, search } = req.nextUrl;
+
+  // Exact case: "/panel" is not an old route. Query strings are kept.
+  if (pathname === "/Panel" || pathname.startsWith("/Panel/")) {
+    return NextResponse.redirect(new URL(`${panelRedirectTarget(pathname)}${search}`, req.url), 308);
+  }
 
   // The privacy policy moved from /Privacy to /privacy. Old-case links get a
   // permanent redirect; the check is exact-case (next.config redirects match
@@ -40,24 +72,26 @@ export async function proxy(req) {
   }
 
   const token = req.cookies.get(SESSION_COOKIE)?.value;
-  const status = await sessionStatus(token);
+  const { status, role } = await sessionInfo(token);
 
   // Sign-in pages: skip them only for a real, existing account. A stale
   // cookie (expired, or for a deleted account) is cleared so it can't
   // bounce the visitor away from Login.
   if (AUTH_PAGES.includes(pathname)) {
     if (status === "valid") {
-      return NextResponse.redirect(new URL(DEFAULT_AFTER_LOGIN, req.url));
+      return NextResponse.redirect(new URL(homeFor(role), req.url));
     }
     const response = NextResponse.next();
     return status === "invalid" ? clearSessionCookie(response) : response;
   }
 
+  // A signed-in seller who opens /admin is let through: the admin pages
+  // check the role on the server and render a 403 page.
   if (status === "valid") {
     return NextResponse.next();
   }
 
-  // Send to sign-in, remembering the dashboard page that was requested.
+  // Send to sign-in, remembering the page that was requested.
   const login = new URL("/Login", req.url);
   login.searchParams.set("next", `${pathname}${search}`);
   const response = NextResponse.redirect(login);
@@ -65,5 +99,17 @@ export async function proxy(req) {
 }
 
 export const config = {
-  matcher: ["/Panel/:path*", "/Login", "/Signup", "/api/:path*", "/Privacy", "/PRIVACY"],
+  matcher: [
+    "/Panel",
+    "/Panel/:path*",
+    "/dashboard",
+    "/dashboard/:path*",
+    "/admin",
+    "/admin/:path*",
+    "/Login",
+    "/Signup",
+    "/api/:path*",
+    "/Privacy",
+    "/PRIVACY",
+  ],
 };

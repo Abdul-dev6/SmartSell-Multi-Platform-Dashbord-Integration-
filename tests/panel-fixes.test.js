@@ -57,7 +57,7 @@ beforeEach(async () => {
 
 describe("calendar: days 1–9 can be selected", () => {
   it("day options carry numeric values matching the selected day", () => {
-    const page = fs.readFileSync("app/(dashboard)/Panel/Calendar/page.jsx", "utf8");
+    const page = fs.readFileSync("app/(dashboard)/dashboard/calendar/page.jsx", "utf8");
     expect(page).toContain("<option key={dd} value={dd}>{pad(dd)}</option>");
     expect(page).not.toMatch(/<option key=\{dd\}>\{pad\(dd\)\}<\/option>/);
   });

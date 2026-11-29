@@ -11,7 +11,7 @@ import {
 import { logError } from "@/lib/observability/log";
 
 function redirectToIntegration(req, params) {
-  const url = new URL("/Panel/Ecommerce/Integration", req.url);
+  const url = new URL("/dashboard/ecommerce/integration", req.url);
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value);
   }

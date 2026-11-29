@@ -49,7 +49,7 @@ export default function AmazonDashboard() {
         <section className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center">
           <h2 className="font-semibold text-slate-900">No Amazon account connected</h2>
           <p className="mt-1 text-sm text-slate-500">{body.connectEnabled ? "Connect your Amazon seller account on the Integrations page." : "Amazon seller connections are coming soon."}</p>
-          <Link href="/Panel/Ecommerce/Integration" className="mt-3 inline-block text-sm font-semibold text-indigo-600">Go to Integrations</Link>
+          <Link href="/dashboard/ecommerce/integration" className="mt-3 inline-block text-sm font-semibold text-indigo-600">Go to Integrations</Link>
         </section>
       )}
 

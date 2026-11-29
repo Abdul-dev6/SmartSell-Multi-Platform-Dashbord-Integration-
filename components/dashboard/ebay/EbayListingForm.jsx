@@ -253,7 +253,7 @@ export default function EbayListingForm({ product = null }) {
       if (isEdit) {
         setMessage({ type: "success", text: data.product.listingStatus === "published" ? "Saved and live on eBay." : "Saved on eBay." });
       } else {
-        router.push("/Panel/Ecommerce/Product");
+        router.push("/dashboard/ecommerce/product");
       }
     } catch {
       setMessage({ type: "error", text: "Could not reach the server." });
@@ -268,7 +268,7 @@ export default function EbayListingForm({ product = null }) {
     return (
       <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         No eBay account connected.{" "}
-        <Link href="/Panel/Ecommerce/Integration" className="font-semibold underline">Connect eBay</Link> to list products there.
+        <Link href="/dashboard/ecommerce/integration" className="font-semibold underline">Connect eBay</Link> to list products there.
       </p>
     );
   }
@@ -287,7 +287,7 @@ export default function EbayListingForm({ product = null }) {
       {account && !account.setup?.ready && form.publish && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           This eBay account needs business policies and a ship-from location before products can be published.{" "}
-          <Link href="/Panel/Ecommerce/Integration" className="font-semibold underline">Finish eBay setup</Link>, or save as a draft for now.
+          <Link href="/dashboard/ecommerce/integration" className="font-semibold underline">Finish eBay setup</Link>, or save as a draft for now.
         </p>
       )}
 
@@ -440,7 +440,7 @@ export default function EbayListingForm({ product = null }) {
           {isEdit && product.listingStatus === "published" ? "Keep the listing live on eBay (untick to end it)" : "Publish the listing on eBay"}
         </label>
         <div className="flex gap-3">
-          <Link href="/Panel/Ecommerce/Product" className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+          <Link href="/dashboard/ecommerce/product" className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
             Cancel
           </Link>
           <button type="submit" disabled={saving} className="rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-md disabled:opacity-60">

@@ -6,7 +6,7 @@ import { buildAuthorizeUrl, createEbayOAuthState, setEbayOAuthStateCookie } from
 import { logError } from "@/lib/observability/log";
 
 function redirectToIntegration(req, params) {
-  const url = new URL("/Panel/Ecommerce/Integration", req.url);
+  const url = new URL("/dashboard/ecommerce/integration", req.url);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   return NextResponse.redirect(url);
 }
@@ -18,7 +18,7 @@ export async function GET(req) {
     const user = await GetCurrentUser(req);
     if (!user) {
       const login = new URL("/Login", req.url);
-      login.searchParams.set("next", "/Panel/Ecommerce/Integration");
+      login.searchParams.set("next", "/dashboard/ecommerce/integration");
       return NextResponse.redirect(login);
     }
 

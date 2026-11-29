@@ -8,22 +8,23 @@ import { FiShoppingBag } from "react-icons/fi";
 import { TbBrandGoogleAnalytics } from "react-icons/tb";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { IoClose } from "react-icons/io5";
+import { MdOutlineAdminPanelSettings } from "react-icons/md";
 import Link from "next/link";
 import { PanelContext } from "@/components/dashboard/PanelContext";
 import UserInitials from "@/components/dashboard/layout/UserInitials";
 
 const ECOMMERCE_LINKS = [
-  { label: "Products", href: "/Panel/Ecommerce/Product" },
-  { label: "Listings", href: "/Panel/Ecommerce/Listing" },
-  { label: "Integrations", href: "/Panel/Ecommerce/Integration" },
-  { label: "Inventory", href: "/Panel/Ecommerce/Inventory" },
+  { label: "Products", href: "/dashboard/ecommerce/product" },
+  { label: "Listings", href: "/dashboard/ecommerce/listing" },
+  { label: "Integrations", href: "/dashboard/ecommerce/integration" },
+  { label: "Inventory", href: "/dashboard/ecommerce/inventory" },
 ];
 
-const ANALYSIS_LINKS = [{ label: "Reports", href: "/Panel/Analysis/Reports" }];
+const ANALYSIS_LINKS = [{ label: "Reports", href: "/dashboard/analysis/reports" }];
 
 const OTHER_LINKS = [
-  { icon: FaRegUser, label: "Profile", href: "/Panel/User" },
-  { icon: CiCalendar, label: "Calendar", href: "/Panel/Calendar" },
+  { icon: FaRegUser, label: "Profile", href: "/dashboard/user" },
+  { icon: CiCalendar, label: "Calendar", href: "/dashboard/calendar" },
 ];
 
 const itemClass =
@@ -90,7 +91,7 @@ const Sidebar = () => {
           {!bar && (
             <div className="flex flex-col">
               <span className="font-bold text-white">SmartSell</span>
-              <span className="text-sm text-slate-400">Admin Panel</span>
+              <span className="text-sm text-slate-400">Seller Dashboard</span>
             </div>
           )}
         </div>
@@ -107,12 +108,12 @@ const Sidebar = () => {
       {/* Nav Items */}
       <div className="flex flex-col gap-3 p-3 flex-1 min-h-0 overflow-y-auto">
         <Link
-          href="/Panel/Dashboard"
+          href="/dashboard"
           onClick={closeOnPhone}
           aria-label={bar ? "Dashboard" : undefined}
-          aria-current={isActive("/Panel/Dashboard") ? "page" : undefined}
+          aria-current={pathname === "/dashboard" ? "page" : undefined}
           title={bar ? "Dashboard" : undefined}
-          className={`${itemClass} ${isActive("/Panel/Dashboard") ? activeClass : ""}`}
+          className={`${itemClass} ${pathname === "/dashboard" ? activeClass : ""}`}
         >
           <LuLayoutDashboard className="text-xl shrink-0" aria-hidden="true" />
           {!bar && <span>Dashboard</span>}
@@ -172,6 +173,20 @@ const Sidebar = () => {
             {!bar && <span>{label}</span>}
           </Link>
         ))}
+
+        {/* Admins only. Shown from /api/auth/me; /admin checks the role on the server. */}
+        {currentUser?.isAdmin === true && (
+          <Link
+            href="/admin"
+            onClick={closeOnPhone}
+            aria-label={bar ? "Back to Admin Console" : undefined}
+            title={bar ? "Back to Admin Console" : undefined}
+            className={itemClass}
+          >
+            <MdOutlineAdminPanelSettings className="text-xl shrink-0" aria-hidden="true" />
+            {!bar && <span>Back to Admin Console</span>}
+          </Link>
+        )}
 
         <button
           type="button"

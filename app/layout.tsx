@@ -28,7 +28,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       {/* Public pages and the dashboard each add their own navigation in
-          app/(public)/layout.jsx and app/(dashboard)/Panel/layout.jsx. */}
+          app/(public)/layout.jsx and app/(dashboard)/dashboard/layout.jsx. */}
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );

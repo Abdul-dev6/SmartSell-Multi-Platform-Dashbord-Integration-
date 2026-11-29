@@ -48,7 +48,7 @@ export default function AmazonSandboxProducts({ sandbox, onImported }) {
             {state.busy ? "Importing…" : sandbox.listings ? "Refresh Sandbox sample" : "Import Sandbox sample listing"}
           </button>
         ) : (
-          <Link href="/Panel/Ecommerce/AmazonSandbox" className="self-start whitespace-nowrap font-semibold underline sm:self-auto">
+          <Link href="/dashboard/ecommerce/amazon-sandbox" className="self-start whitespace-nowrap font-semibold underline sm:self-auto">
             Open Amazon Sandbox viewer
           </Link>
         )}

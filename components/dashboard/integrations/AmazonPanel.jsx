@@ -106,7 +106,7 @@ export default function AmazonPanel({ status, onChanged, onSuccess, onError }) {
                 <div className="flex flex-wrap gap-3 text-xs font-medium">
                   {account.status === "active" && (
                     <>
-                      <Link href={`/Panel/Ecommerce/Amazon?accountId=${account.id}`} className="text-indigo-600 hover:text-indigo-800">
+                      <Link href={`/dashboard/ecommerce/amazon?accountId=${account.id}`} className="text-indigo-600 hover:text-indigo-800">
                         Open Amazon dashboard
                       </Link>
                       <button type="button" disabled={busy} onClick={() => sync(account)} className="text-indigo-600 hover:text-indigo-800 disabled:opacity-50">

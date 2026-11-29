@@ -79,14 +79,14 @@ describe("completeSocialLogin", () => {
   it("a verified session signs in to the matching account", async () => {
     nextAuth.session = { user: { email: "Victim@Example.com" }, emailVerified: true, provider: "google" };
     const res = await callback("google");
-    expect(location(res).pathname).toBe("/Panel");
+    expect(location(res).pathname).toBe("/dashboard");
     expect(sessionUserId(res)).toBe(String(victim._id));
   });
 
   it("a verified session for a new email creates one account", async () => {
     nextAuth.session = { user: { email: "fresh@example.com", name: "Fresh" }, emailVerified: true, provider: "github" };
     const res = await callback("github");
-    expect(location(res).pathname).toBe("/Panel");
+    expect(location(res).pathname).toBe("/dashboard");
     const created = await User.findOne({ email: "fresh@example.com" }).lean();
     expect(sessionUserId(res)).toBe(String(created._id));
   });

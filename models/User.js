@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
 
+export const USER_ROLES = ["seller", "admin"];
+export const USER_STATUSES = ["active", "suspended"];
+
 const userschema = new mongoose.Schema(
   {
     // Always stored trimmed and lowercase, so lookups can use the unique
@@ -16,9 +19,24 @@ const userschema = new mongoose.Schema(
     // Never returned unless selected explicitly.
     passwordResetHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
+    // "seller" (everyone) or "admin". Never set from request input:
+    // immutable, so ordinary updates silently ignore it, and only
+    // scripts/set-admin.js changes it (with overwriteImmutable). Not
+    // returned unless selected, so it can't leak into existing responses.
+    role: { type: String, enum: USER_ROLES, default: "seller", immutable: true, select: false },
+    // Suspended accounts can't sign in, their sessions end and their syncs
+    // stop. Changed only through the Admin Console (lib/admin/users.js).
+    status: { type: String, enum: USER_STATUSES, default: "active" },
+    suspendedAt: Date,
+    suspendedReason: { type: String, maxlength: 500, select: false },
+    lastLoginAt: Date,
   },
   { timestamps: true },
 );
+
+userschema.index({ role: 1 });
+userschema.index({ status: 1 });
+userschema.index({ createdAt: -1 });
 
 const User = mongoose.models.User || mongoose.model("User", userschema);
 

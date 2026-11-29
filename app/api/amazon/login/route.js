@@ -36,7 +36,7 @@ export async function GET(req) {
       // sign-in redirect only allows dashboard paths, so Amazon's one-time
       // parameters are not carried through it).
       const login = new URL("/Login", req.url);
-      login.searchParams.set("next", "/Panel/Ecommerce/Integration?amazon_error=sign_in_required");
+      login.searchParams.set("next", "/dashboard/ecommerce/integration?amazon_error=sign_in_required");
       return noReferrer(NextResponse.redirect(login));
     }
     // Each request stores a state record: limit them per user.

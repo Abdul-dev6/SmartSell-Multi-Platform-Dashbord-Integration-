@@ -18,7 +18,7 @@ import { logError, logWarn } from "@/lib/observability/log";
 const MAX_CODE_LENGTH = 4096;
 
 function redirectToIntegration(req, params) {
-  const url = new URL("/Panel/Ecommerce/Integration", req.url);
+  const url = new URL("/dashboard/ecommerce/integration", req.url);
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
   // The state is single-use: clear it on every outcome.
   return clearEbayOAuthStateCookie(NextResponse.redirect(url));

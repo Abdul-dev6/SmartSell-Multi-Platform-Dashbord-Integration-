@@ -21,7 +21,7 @@ export default function ProductHeader() {
       </div>
 
       <Link
-        href="/Panel/Ecommerce/Listing/CreateListing"
+        href="/dashboard/ecommerce/listing/create-listing"
         className="
         flex items-center gap-2
         bg-indigo-600

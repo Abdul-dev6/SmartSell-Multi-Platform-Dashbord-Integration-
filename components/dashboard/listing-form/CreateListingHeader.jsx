@@ -7,7 +7,7 @@ import { ArrowLeft } from "lucide-react";
 export default function CreateListingHeader({
   title = "Create Shopify Listing",
   subtitle = "Add a new product and publish it directly to your Shopify store.",
-  backHref = "/Panel/Ecommerce/Listing",
+  backHref = "/dashboard/ecommerce/listing",
   backLabel = "Back to Listings",
 }) {
   return (

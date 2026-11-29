@@ -62,7 +62,7 @@ export default function SyncStatus({ hasStore, sync = [], onSynced, autoSyncIfNe
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         No Shopify store connected.{" "}
-        <Link href="/Panel/Ecommerce/Integration" className="font-semibold underline">
+        <Link href="/dashboard/ecommerce/integration" className="font-semibold underline">
           Connect a store
         </Link>{" "}
         to see your data here.

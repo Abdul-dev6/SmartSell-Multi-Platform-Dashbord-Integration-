@@ -12,17 +12,17 @@ import { useNotifications } from "@/components/dashboard/layout/Notifications";
 
 // Page titles shown in the top bar, by route.
 const PAGE_TITLES = [
-  [/^\/Panel\/Dashboard/, "Dashboard", "Welcome back! Here's what's happening today."],
-  [/^\/Panel\/Analysis\/Reports/, "Reports", "Orders, revenue and order value."],
-  [/^\/Panel\/Ecommerce\/Product\/[^/]+\/edit/, "Edit product", "Changes are saved to Shopify."],
-  [/^\/Panel\/Ecommerce\/Product/, "Products", "Your synced Shopify products."],
-  [/^\/Panel\/Ecommerce\/Listing\/CreateListing/, "Create listing", "Publish a new product to Shopify."],
-  [/^\/Panel\/Ecommerce\/Listing/, "Listings", "Your Shopify listings."],
-  [/^\/Panel\/Ecommerce\/Inventory/, "Inventory", "Stock levels by location."],
-  [/^\/Panel\/Ecommerce\/Integration/, "Integrations", "Connected stores and live updates."],
-  [/^\/Panel\/Expenses/, "Expenses", "Costs used for profit."],
-  [/^\/Panel\/Calendar/, "Calendar", "Your events."],
-  [/^\/Panel\/User/, "Profile", "Your account."],
+  [/^\/dashboard\/?$/, "Dashboard", "Welcome back! Here's what's happening today."],
+  [/^\/dashboard\/analysis\/reports/, "Reports", "Orders, revenue and order value."],
+  [/^\/dashboard\/ecommerce\/product\/[^/]+\/edit/, "Edit product", "Changes are saved to Shopify."],
+  [/^\/dashboard\/ecommerce\/product/, "Products", "Your synced Shopify products."],
+  [/^\/dashboard\/ecommerce\/listing\/create-listing/, "Create listing", "Publish a new product to Shopify."],
+  [/^\/dashboard\/ecommerce\/listing/, "Listings", "Your Shopify listings."],
+  [/^\/dashboard\/ecommerce\/inventory/, "Inventory", "Stock levels by location."],
+  [/^\/dashboard\/ecommerce\/integration/, "Integrations", "Connected stores and live updates."],
+  [/^\/dashboard\/expenses/, "Expenses", "Costs used for profit."],
+  [/^\/dashboard\/calendar/, "Calendar", "Your events."],
+  [/^\/dashboard\/user/, "Profile", "Your account."],
 ];
 
 function pageTitle(pathname) {
@@ -75,7 +75,7 @@ function Navbar() {
   const handleSearch = (event) => {
     event.preventDefault();
     const q = query.trim();
-    router.push(q ? `/Panel/Ecommerce/Product?q=${encodeURIComponent(q)}` : "/Panel/Ecommerce/Product");
+    router.push(q ? `/dashboard/ecommerce/product?q=${encodeURIComponent(q)}` : "/dashboard/ecommerce/product");
   };
 
   const goTo = (href) => {
@@ -95,7 +95,7 @@ function Navbar() {
   };
 
   const settingItems = [
-    { icon: <FiUser size={15} />, label: "Profile", color: "text-slate-600", onClick: () => goTo("/Panel/User") },
+    { icon: <FiUser size={15} />, label: "Profile", color: "text-slate-600", onClick: () => goTo("/dashboard/user") },
     {
       icon: <FiBell size={15} />,
       label: "Notifications",

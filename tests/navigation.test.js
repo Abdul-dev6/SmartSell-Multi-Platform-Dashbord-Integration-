@@ -14,15 +14,18 @@ const passesThrough = (res) => res.headers.get("x-middleware-next") === "1";
 
 describe("safeNextPath", () => {
   it("keeps dashboard paths", () => {
-    expect(safeNextPath("/Panel/Expenses")).toBe("/Panel/Expenses");
-    expect(safeNextPath("/Panel/Ecommerce/Product?q=mug")).toBe("/Panel/Ecommerce/Product?q=mug");
-    expect(safeNextPath("/Panel")).toBe("/Panel");
+    expect(safeNextPath("/dashboard/expenses")).toBe("/dashboard/expenses");
+    expect(safeNextPath("/dashboard/ecommerce/product?q=mug")).toBe("/dashboard/ecommerce/product?q=mug");
+    expect(safeNextPath("/dashboard")).toBe("/dashboard");
   });
 
   it.each([
-    "https://evil.example/Panel",
-    "//evil.example/Panel",
-    "/Panel//evil.example",
+    "https://evil.example/dashboard",
+    "//evil.example/dashboard",
+    "/dashboard//evil.example",
+    "/dashboardx",
+    "/Panel",
+    "/admin",
     "/\\evil.example",
     "/Login",
     "/api/auth/logout",
@@ -31,7 +34,7 @@ describe("safeNextPath", () => {
     null,
     undefined,
   ])("falls back to the dashboard for %s", (next) => {
-    expect(safeNextPath(next)).toBe("/Panel/Dashboard");
+    expect(safeNextPath(next)).toBe("/dashboard");
   });
 });
 
@@ -46,27 +49,27 @@ describe("proxy", () => {
   });
 
   it("sends signed-out visitors to Login and remembers the page", async () => {
-    const res = await proxy(req("/Panel/Expenses?x=1"));
+    const res = await proxy(req("/dashboard/expenses?x=1"));
     expect(res.status).toBe(307);
     const url = new URL(location(res));
     expect(url.pathname).toBe("/Login");
-    expect(url.searchParams.get("next")).toBe("/Panel/Expenses?x=1");
+    expect(url.searchParams.get("next")).toBe("/dashboard/expenses?x=1");
   });
 
   it("clears an invalid session cookie", async () => {
-    const res = await proxy(req("/Panel/Dashboard", "token=not-a-jwt"));
+    const res = await proxy(req("/dashboard", "token=not-a-jwt"));
     expect(new URL(location(res)).pathname).toBe("/Login");
     expect(res.cookies.get("token").maxAge).toBe(0);
   });
 
   it("lets signed-in users through to the dashboard", async () => {
-    expect(passesThrough(await proxy(req("/Panel/Dashboard", session)))).toBe(true);
+    expect(passesThrough(await proxy(req("/dashboard", session)))).toBe(true);
   });
 
   it("sends signed-in users away from Login and Signup", async () => {
     for (const page of ["/Login", "/Signup"]) {
       const res = await proxy(req(page, session));
-      expect(new URL(location(res)).pathname).toBe("/Panel/Dashboard");
+      expect(new URL(location(res)).pathname).toBe("/dashboard");
     }
   });
 
@@ -82,7 +85,7 @@ describe("proxy", () => {
     });
 
     it("the dashboard sends to Login and clears the cookie", async () => {
-      const res = await proxy(req("/Panel/Dashboard", session));
+      const res = await proxy(req("/dashboard", session));
       expect(new URL(location(res)).pathname).toBe("/Login");
       expect(res.cookies.get("token").maxAge).toBe(0);
     });

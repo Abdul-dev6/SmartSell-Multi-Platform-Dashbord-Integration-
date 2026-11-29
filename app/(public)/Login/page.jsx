@@ -17,6 +17,7 @@ const NOTICES = {
   google_login_failed: "Google sign-in failed. Please try again.",
   github_login_failed: "GitHub sign-in failed. Please try again.",
   google_email_unverified: "Your Google account's email address is not verified. Verify it with Google, or sign in with your password.",
+  account_suspended: "This account is suspended. Contact support if you think this is a mistake.",
   github_email_unverified: "Your GitHub email address is not verified. Verify it in GitHub settings (Emails), or sign in with your password.",
 };
 
@@ -78,13 +79,17 @@ const Signin = () => {
         body: JSON.stringify({
           email,
           password,
+          // ?next= is set when the dashboard sent a signed-out visitor here.
+          // The server checks it against the account's role.
+          next: new URLSearchParams(window.location.search).get("next"),
         }),
       });
 
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
-        // ?next= is set when the dashboard sent a signed-out visitor here.
-        router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+        // redirectTo comes from the server (role-checked); it is checked
+        // again here so only a dashboard or admin path is ever followed.
+        router.push(safeNextPath(data.redirectTo, "admin"));
         return;
       }
       setError(data.message || "Login failed. Please try again.");

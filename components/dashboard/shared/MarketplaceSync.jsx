@@ -56,7 +56,7 @@ function EbaySyncStatus({ accounts = [], onSynced, autoSyncIfNever = false }) {
             {a.status === "reauth_required" ? (
               <span className="text-amber-700">
                 Reconnect required.{" "}
-                <Link href="/Panel/Ecommerce/Integration" className="font-semibold underline">Reconnect eBay</Link>
+                <Link href="/dashboard/ecommerce/integration" className="font-semibold underline">Reconnect eBay</Link>
               </span>
             ) : syncing || a.syncing ? (
               "Importing…"
@@ -68,7 +68,7 @@ function EbaySyncStatus({ accounts = [], onSynced, autoSyncIfNever = false }) {
             {a.status === "active" && !a.setupReady && (
               <span className="text-amber-700">
                 {" · "}
-                <Link href="/Panel/Ecommerce/Integration" className="underline">Finish listing setup</Link>
+                <Link href="/dashboard/ecommerce/integration" className="underline">Finish listing setup</Link>
               </span>
             )}
             {!syncing && a.lastSyncStatus && a.lastSyncStatus !== "success" && (
@@ -104,7 +104,7 @@ export default function MarketplaceSync({ body, onSynced, autoSyncIfNever = fals
     return (
       <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
         No marketplace connected.{" "}
-        <Link href="/Panel/Ecommerce/Integration" className="font-semibold underline">
+        <Link href="/dashboard/ecommerce/integration" className="font-semibold underline">
           Connect Shopify or eBay
         </Link>{" "}
         to see your data here.

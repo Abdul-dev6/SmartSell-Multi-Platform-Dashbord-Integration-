@@ -4,7 +4,8 @@ import Shopifystore from "@/models/ShopifyStore";
 import { isValidShopDomain } from "@/lib/shopify/oauth";
 import { verifyWebhookHmac } from "@/lib/webhooks/verify";
 import { SUPPORTED_TOPICS } from "@/lib/webhooks/handlers";
-import { processDueEvents, processWebhookEvent, recordWebhookEvent } from "@/lib/webhooks/queue";
+import { ALWAYS_PROCESSED_TOPICS, processDueEvents, processWebhookEvent, recordWebhookEvent } from "@/lib/webhooks/queue";
+import { isAccountSuspended } from "@/lib/auth/accountStatus";
 import { logError } from "@/lib/observability/log";
 
 export const maxDuration = 10;
@@ -81,6 +82,12 @@ export async function POST(req) {
     if (!store) {
       // Acknowledge so Shopify stops retrying for a store we no longer serve.
       return ok({ ignored: "unknown_shop" });
+    }
+
+    // Suspended accounts don't sync: acknowledge without storing (so no
+    // payload is kept). The next full sync after unsuspending catches up.
+    if (!ALWAYS_PROCESSED_TOPICS.has(topic) && (await isAccountSuspended(store.user))) {
+      return ok({ ignored: "account_suspended" });
     }
 
     const recorded = await recordWebhookEvent({

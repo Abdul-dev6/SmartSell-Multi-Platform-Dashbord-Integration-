@@ -9,11 +9,15 @@ const MAX_NAME = 80;
 
 async function profileOf(user) {
   const hasPassword = Boolean(await User.exists({ _id: user._id, password: { $exists: true, $ne: null } }));
+  const isAdmin = Boolean(await User.exists({ _id: user._id, role: "admin" }));
   return {
     name: user.name || null,
     email: user.email,
     createdAt: user.createdAt,
     signInMethod: hasPassword ? "password" : "google_or_github",
+    // Only decides whether the UI shows admin links; admin pages and APIs
+    // check the role on the server (lib/auth/requireAdmin.js).
+    isAdmin,
   };
 }
 

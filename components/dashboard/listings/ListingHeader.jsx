@@ -23,7 +23,7 @@ export default function ListingHeader() {
       <div className="flex flex-wrap gap-4">
         <button
           type="button"
-          onClick={() => router.push("/Panel/Ecommerce/Listing/CreateListing")}
+          onClick={() => router.push("/dashboard/ecommerce/listing/create-listing")}
           className="
           flex
           items-center

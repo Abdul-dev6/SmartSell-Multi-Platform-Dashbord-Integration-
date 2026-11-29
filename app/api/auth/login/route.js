@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { generateToken, setSessionCookie } from "@/lib/jwt";
 import { normalizeEmail, readJsonBody } from "@/lib/auth/credentials";
 import { checkPassword, hashPassword, passwordTooLong } from "@/lib/auth/password";
+import { safeNextPath } from "@/lib/auth/nextPath";
 import {
   checkRateLimit,
   getClientIp,
@@ -45,7 +46,7 @@ export async function POST(req) {
       }
     }
 
-    const user = await UserSchema.findOne({ email }).select("+password");
+    const user = await UserSchema.findOne({ email }).select("+password +role");
 
     // Always runs a full bcrypt comparison, so an unknown email takes as long
     // to answer as a wrong password.
@@ -61,6 +62,15 @@ export async function POST(req) {
       return invalidCredentials();
     }
 
+    // Said only after a correct password, so it can't be used to find out
+    // whether an address has an account.
+    if (user.status === "suspended") {
+      return NextResponse.json(
+        { code: "account_suspended", message: "This account is suspended. Contact support if you think this is a mistake." },
+        { status: 403 },
+      );
+    }
+
     if (needsRehash) {
       // Upgrade older, cheaper hashes now that the password is known.
       await UserSchema.updateOne(
@@ -69,8 +79,15 @@ export async function POST(req) {
       ).catch((error) => logError(req, "password_rehash_failed", error, { message: false }));
     }
 
+    await UserSchema.updateOne({ _id: user._id }, { $set: { lastLoginAt: new Date() } }).catch((error) =>
+      logError(req, "last_login_update_failed", error, { message: false }),
+    );
+
+    // Admins go to /admin and sellers to /dashboard; a requested page is
+    // honoured only if the role may open it.
+    const role = user.role === "admin" ? "admin" : "seller";
     const res = NextResponse.json(
-      { message: "Login successful" },
+      { message: "Login successful", redirectTo: safeNextPath(body?.next, role) },
       { status: 200 },
     );
     return setSessionCookie(res, generateToken(user));

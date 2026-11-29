@@ -28,7 +28,7 @@ function Switch() {
             key={tab.value}
             role="tab"
             aria-selected={marketplace === tab.value}
-            href={`/Panel/Ecommerce/Listing/CreateListing?marketplace=${tab.value}`}
+            href={`/dashboard/ecommerce/listing/create-listing?marketplace=${tab.value}`}
             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
               marketplace === tab.value ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"
             }`}

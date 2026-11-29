@@ -16,12 +16,18 @@ const Navbarpage = () => {
   const [open, setOpen] = useState(false);
   // Signed-in visitors get a link to the dashboard instead of Login/Sign up.
   const [signedIn, setSignedIn] = useState(false);
+  // Admins also get a link to the Admin Console (the console checks the
+  // role on the server; this only decides whether to show the link).
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     let active = true;
     fetch("/api/auth/me", { cache: "no-store" })
-      .then((response) => {
-        if (active && response.ok) setSignedIn(true);
+      .then(async (response) => {
+        if (!active || !response.ok) return;
+        setSignedIn(true);
+        const data = await response.json().catch(() => ({}));
+        if (active && data.user?.isAdmin === true) setIsAdmin(true);
       })
       .catch(() => {});
     return () => {
@@ -78,9 +84,17 @@ const Navbarpage = () => {
 
         {/* Desktop buttons */}
         <div className="hidden md:flex gap-3">
+          {signedIn && isAdmin && (
+            <Link
+              href="/admin"
+              className="px-4 py-2 rounded-lg border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-500 font-medium transition-colors"
+            >
+              Admin Console
+            </Link>
+          )}
           {signedIn ? (
             <Link
-              href="/Panel/Dashboard"
+              href="/dashboard"
               className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:shadow-blue-200"
             >
               Open dashboard
@@ -159,9 +173,18 @@ const Navbarpage = () => {
           </ul>
 
           <div className="flex gap-3 pb-5 pt-1">
+            {signedIn && isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="flex-1 text-center px-4 py-2.5 rounded-lg border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-500 transition-colors"
+              >
+                Admin Console
+              </Link>
+            )}
             {signedIn ? (
               <Link
-                href="/Panel/Dashboard"
+                href="/dashboard"
                 onClick={() => setOpen(false)}
                 className="flex-1 text-center bg-blue-500 hover:bg-blue-600 text-white px-4 py-2.5 rounded-lg transition-colors"
               >

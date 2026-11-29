@@ -58,9 +58,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     authorized({ auth, request }) {
       const isLoggedIn = !!auth?.user;
 
-      const Panel = request.nextUrl.pathname.startsWith("/Panel");
+      const { pathname } = request.nextUrl;
+      const protectedPage = ["/dashboard", "/admin"].some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
-      if (Panel) {
+      if (protectedPage) {
         return isLoggedIn;
       }
 
