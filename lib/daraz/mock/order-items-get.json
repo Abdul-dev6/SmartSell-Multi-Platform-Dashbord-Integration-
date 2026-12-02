@@ -1,0 +1,152 @@
+{
+  "code": "0",
+  "request_id": "mock-order-items-get",
+  "data": {
+    "500001": [
+      {
+        "order_item_id": 700001,
+        "order_id": 500001,
+        "name": "Men's Winter Puffer Jacket - Warm Quilted Hooded Zipper Jacket",
+        "sku": "PUFFER-BLK-L",
+        "item_price": "3499.00",
+        "paid_price": "3499.00",
+        "status": "pending"
+      }
+    ],
+    "500002": [
+      {
+        "order_item_id": 700002,
+        "order_id": 500002,
+        "name": "Wireless Bluetooth Earbuds with Charging Case",
+        "sku": "EARBUDS-WHT",
+        "item_price": "2199.00",
+        "paid_price": "2199.00",
+        "status": "pending"
+      },
+      {
+        "order_item_id": 700003,
+        "order_id": 500002,
+        "name": "Adjustable Aluminium Phone Stand for Desk",
+        "sku": "STAND-GRY",
+        "item_price": "749.00",
+        "paid_price": "749.00",
+        "status": "pending"
+      }
+    ],
+    "500003": [
+      {
+        "order_item_id": 700004,
+        "order_id": 500003,
+        "name": "Men's Cotton Crew Neck T-Shirt",
+        "sku": "TSHIRT-NVY-M",
+        "item_price": "899.00",
+        "paid_price": "899.00",
+        "status": "pending"
+      },
+      {
+        "order_item_id": 700005,
+        "order_id": 500003,
+        "name": "Men's Cotton Crew Neck T-Shirt",
+        "sku": "TSHIRT-NVY-M",
+        "item_price": "899.00",
+        "paid_price": "899.00",
+        "status": "pending"
+      }
+    ],
+    "500004": [
+      {
+        "order_item_id": 700006,
+        "order_id": 500004,
+        "name": "Stainless Steel Water Bottle 1L - Insulated",
+        "sku": "BOTTLE-SLV-1L",
+        "item_price": "1299.00",
+        "paid_price": "1299.00",
+        "status": "ready_to_ship"
+      }
+    ],
+    "500005": [
+      {
+        "order_item_id": 700007,
+        "order_id": 500005,
+        "name": "Men's Winter Puffer Jacket - Warm Quilted Hooded Zipper Jacket",
+        "sku": "PUFFER-BLK-XL",
+        "item_price": "3499.00",
+        "paid_price": "3499.00",
+        "status": "ready_to_ship"
+      }
+    ],
+    "500006": [
+      {
+        "order_item_id": 700008,
+        "order_id": 500006,
+        "name": "Stainless Steel Water Bottle 1L - Insulated",
+        "sku": "BOTTLE-BLU-1L",
+        "item_price": "1299.00",
+        "paid_price": "1299.00",
+        "status": "shipped"
+      },
+      {
+        "order_item_id": 700009,
+        "order_id": 500006,
+        "name": "Adjustable Aluminium Phone Stand for Desk",
+        "sku": "STAND-GRY",
+        "item_price": "749.00",
+        "paid_price": "749.00",
+        "status": "shipped"
+      }
+    ],
+    "500007": [
+      {
+        "order_item_id": 700010,
+        "order_id": 500007,
+        "name": "Men's Winter Puffer Jacket - Warm Quilted Hooded Zipper Jacket",
+        "sku": "PUFFER-BLK-M",
+        "item_price": "3499.00",
+        "paid_price": "3499.00",
+        "status": "delivered"
+      }
+    ],
+    "500008": [
+      {
+        "order_item_id": 700011,
+        "order_id": 500008,
+        "name": "Men's Cotton Crew Neck T-Shirt",
+        "sku": "TSHIRT-NVY-L",
+        "item_price": "899.00",
+        "paid_price": "899.00",
+        "status": "delivered"
+      },
+      {
+        "order_item_id": 700012,
+        "order_id": 500008,
+        "name": "Adjustable Aluminium Phone Stand for Desk",
+        "sku": "STAND-GRY",
+        "item_price": "749.00",
+        "paid_price": "749.00",
+        "status": "delivered"
+      }
+    ],
+    "500009": [
+      {
+        "order_item_id": 700013,
+        "order_id": 500009,
+        "name": "Wireless Bluetooth Earbuds with Charging Case",
+        "sku": "EARBUDS-WHT",
+        "item_price": "2199.00",
+        "paid_price": "2199.00",
+        "status": "canceled"
+      }
+    ],
+    "500010": [
+      {
+        "order_item_id": 700014,
+        "order_id": 500010,
+        "name": "Men's Winter Puffer Jacket - Warm Quilted Hooded Zipper Jacket",
+        "sku": "PUFFER-BLK-L",
+        "item_price": "3499.00",
+        "paid_price": "3499.00",
+        "status": "returned"
+      }
+    ]
+  }
+}

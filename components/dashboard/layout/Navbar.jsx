@@ -22,6 +22,8 @@ const PAGE_TITLES = [
   [/^\/dashboard\/ecommerce\/listing/, "Listings", "Your Shopify listings."],
   [/^\/dashboard\/ecommerce\/inventory/, "Inventory", "Stock levels by location."],
   [/^\/dashboard\/ecommerce\/orders/, "Orders", "Shopify and Amazon orders in one place."],
+  [/^\/dashboard\/daraz\/products/, "Daraz products", "Your Daraz shop's products, prices and stock."],
+  [/^\/dashboard\/daraz\/orders/, "Daraz orders", "Pack, ship and track your Daraz orders."],
   [/^\/dashboard\/ecommerce\/integration/, "Integrations", "Connected stores and live updates."],
   [/^\/dashboard\/expenses/, "Expenses", "Costs used for profit."],
   [/^\/dashboard\/calendar/, "Calendar", "Your events and tasks."],

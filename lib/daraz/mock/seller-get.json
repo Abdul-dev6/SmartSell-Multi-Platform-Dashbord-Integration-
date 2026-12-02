@@ -1,0 +1,13 @@
+{
+  "code": "0",
+  "request_id": "mock-seller-get",
+  "data": {
+    "seller_id": "MOCK",
+    "name": "SmartSell Demo Store",
+    "name_company": "SmartSell Demo",
+    "short_code": "PKMOCK",
+    "location": "Lahore",
+    "verified": true,
+    "status": "ACTIVE"
+  }
+}

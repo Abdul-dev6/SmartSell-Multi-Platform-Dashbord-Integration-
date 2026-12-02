@@ -6,6 +6,7 @@ import IntegrationCard from "@/components/dashboard/integrations/IntegrationCard
 import StoreHealth from "@/components/dashboard/integrations/StoreHealth";
 import EbayPanel from "@/components/dashboard/integrations/EbayPanel";
 import AmazonPanel from "@/components/dashboard/integrations/AmazonPanel";
+import DarazPanel from "@/components/dashboard/integrations/DarazPanel";
 import useApiData from "@/components/dashboard/shared/useApiData";
 import { useSearchParams } from "next/navigation";
 
@@ -332,6 +333,8 @@ function IntegrationContent() {
       {activeStores.length > 0 && <StoreHealth />}
 
       <AmazonPanel status={amazonStatus} onChanged={amazon.reload} onSuccess={setSuccessMessage} onError={setErrorMessage} />
+
+      <DarazPanel />
 
       <EbayPanel
         open={showEbayModal}

@@ -26,6 +26,10 @@ import RateLimit from "@/models/RateLimit";
 import ShopifyStore from "@/models/ShopifyStore";
 import SyncError from "@/models/SyncError";
 import Task from "@/models/Task";
+import DarazAccount from "@/models/DarazAccount";
+import DarazProduct from "@/models/DarazProduct";
+import DarazOrder from "@/models/DarazOrder";
+import SyncLog from "@/models/SyncLog";
 import User from "@/models/User";
 import WebhookEvent from "@/models/WebhookEvent";
 import { linkStore } from "@/lib/shopify/stores";
@@ -58,6 +62,7 @@ const ALL_MODELS = [
   AdminAuditLog, AmazonAccount, AmazonFinancialEvent, AmazonInventory, AmazonListing, AmazonOAuthState, AmazonOrder,
   AmazonSyncCheckpoint, AmazonSyncJob, CalendarEvent, CronRun, EbayAccount, EbayDeletionNotification, EbayProduct,
   Expense, Inventory, Notification, Order, Product, RateLimit, ShopifyStore, SyncError, Task, User, WebhookEvent,
+  DarazAccount, DarazProduct, DarazOrder, SyncLog,
 ];
 
 const BASE = "http://localhost:3000";
@@ -108,6 +113,10 @@ async function seedEverything(user) {
   await CalendarEvent.create({ user: u, title: "Event", date: "2026-12-01", endDate: "2026-12-01", time: "10:00", color: "blue" });
   await Notification.create({ user: u, type: "info", title: "Note", expiresAt: new Date(Date.now() + 86400000) });
   await Task.create({ user: u, title: "Restock mugs", dueDate: "2026-12-01" });
+  const daraz = await DarazAccount.create({ user: u, sellerId: `S${tag}`, accessToken: "enc-a", refreshToken: "enc-r", isMock: false });
+  await DarazProduct.create({ user: u, darazAccount: daraz._id, itemId: `9${tag.replace(/D/g, "1")}`, name: "Daraz item", skus: [{ sellerSku: "D-1", price: 10, quantity: 1 }] });
+  await DarazOrder.create({ user: u, darazAccount: daraz._id, orderId: `8${tag.replace(/D/g, "1")}`, status: "pending", customerName: "Ali" });
+  await SyncLog.create({ user: u, darazAccount: daraz._id, type: "orders", startedAt: new Date(), status: "success" });
   await recordSyncError({ marketplace: "shopify", user: u, connection: store._id, errorType: "network" });
   const expiresAt = new Date(Date.now() + 3600000);
   await RateLimit.create([

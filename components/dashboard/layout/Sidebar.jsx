@@ -19,6 +19,8 @@ const ECOMMERCE_LINKS = [
   { label: "Listings", href: "/dashboard/ecommerce/listing" },
   { label: "Integrations", href: "/dashboard/ecommerce/integration" },
   { label: "Inventory", href: "/dashboard/ecommerce/inventory" },
+  { label: "Daraz products", href: "/dashboard/daraz/products" },
+  { label: "Daraz orders", href: "/dashboard/daraz/orders" },
 ];
 
 const ANALYSIS_LINKS = [

@@ -1,0 +1,206 @@
+{
+  "code": "0",
+  "request_id": "mock-products-get",
+  "data": {
+    "total_products": 6,
+    "products": [
+      {
+        "item_id": 2001001,
+        "primary_category": 10001,
+        "status": "active",
+        "created_time": "1790845200000",
+        "updated_time": "1795597200000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-puffer-jacket.jpg"
+        ],
+        "attributes": {
+          "name": "Men's Winter Puffer Jacket - Warm Quilted Hooded Zipper Jacket",
+          "brand": "No Brand",
+          "description": "Warm quilted puffer jacket with hood and zipper. Water-resistant shell."
+        },
+        "skus": [
+          {
+            "SellerSku": "PUFFER-BLK-M",
+            "SkuId": 30010011,
+            "price": "3499.00",
+            "special_price": "",
+            "quantity": 10,
+            "Status": "active",
+            "color_family": "Black",
+            "size": "M"
+          },
+          {
+            "SellerSku": "PUFFER-BLK-L",
+            "SkuId": 30010012,
+            "price": "3499.00",
+            "special_price": "",
+            "quantity": 10,
+            "Status": "active",
+            "color_family": "Black",
+            "size": "L"
+          },
+          {
+            "SellerSku": "PUFFER-BLK-XL",
+            "SkuId": 30010013,
+            "price": "3499.00",
+            "special_price": "",
+            "quantity": 10,
+            "Status": "active",
+            "color_family": "Black",
+            "size": "XL"
+          }
+        ]
+      },
+      {
+        "item_id": 2001002,
+        "primary_category": 10002,
+        "status": "active",
+        "created_time": "1791018000000",
+        "updated_time": "1795510800000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-wireless-earbuds.jpg"
+        ],
+        "attributes": {
+          "name": "Wireless Bluetooth Earbuds with Charging Case",
+          "brand": "No Brand",
+          "description": "Bluetooth 5.3 earbuds, 24h battery with case."
+        },
+        "skus": [
+          {
+            "SellerSku": "EARBUDS-WHT",
+            "SkuId": 30010021,
+            "price": "2199.00",
+            "special_price": "",
+            "quantity": 3,
+            "Status": "active",
+            "color_family": "White"
+          }
+        ]
+      },
+      {
+        "item_id": 2001003,
+        "primary_category": 10003,
+        "status": "active",
+        "created_time": "1791190800000",
+        "updated_time": "1795165200000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-steel-bottle.jpg"
+        ],
+        "attributes": {
+          "name": "Stainless Steel Water Bottle 1L - Insulated",
+          "brand": "HydroMax",
+          "description": "Keeps drinks cold 24h and hot 12h."
+        },
+        "skus": [
+          {
+            "SellerSku": "BOTTLE-SLV-1L",
+            "SkuId": 30010031,
+            "price": "1299.00",
+            "special_price": "",
+            "quantity": 25,
+            "Status": "active",
+            "color_family": "Silver"
+          },
+          {
+            "SellerSku": "BOTTLE-BLU-1L",
+            "SkuId": 30010032,
+            "price": "1299.00",
+            "special_price": "",
+            "quantity": 18,
+            "Status": "active",
+            "color_family": "Blue"
+          }
+        ]
+      },
+      {
+        "item_id": 2001004,
+        "primary_category": 10004,
+        "status": "active",
+        "created_time": "1791450000000",
+        "updated_time": "1794992400000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-cotton-tshirt.jpg"
+        ],
+        "attributes": {
+          "name": "Men's Cotton Crew Neck T-Shirt",
+          "brand": "No Brand",
+          "description": "100% cotton, regular fit."
+        },
+        "skus": [
+          {
+            "SellerSku": "TSHIRT-NVY-M",
+            "SkuId": 30010041,
+            "price": "899.00",
+            "special_price": "",
+            "quantity": 40,
+            "Status": "active",
+            "color_family": "Navy",
+            "size": "M"
+          },
+          {
+            "SellerSku": "TSHIRT-NVY-L",
+            "SkuId": 30010042,
+            "price": "899.00",
+            "special_price": "",
+            "quantity": 35,
+            "Status": "active",
+            "color_family": "Navy",
+            "size": "L"
+          }
+        ]
+      },
+      {
+        "item_id": 2001005,
+        "primary_category": 10005,
+        "status": "active",
+        "created_time": "1791622800000",
+        "updated_time": "1794733200000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-phone-stand.jpg"
+        ],
+        "attributes": {
+          "name": "Adjustable Aluminium Phone Stand for Desk",
+          "brand": "DeskPro",
+          "description": "Foldable stand for phones and tablets."
+        },
+        "skus": [
+          {
+            "SellerSku": "STAND-GRY",
+            "SkuId": 30010051,
+            "price": "749.00",
+            "special_price": "",
+            "quantity": 60,
+            "Status": "active",
+            "color_family": "Grey"
+          }
+        ]
+      },
+      {
+        "item_id": 2001006,
+        "primary_category": 10006,
+        "status": "inactive",
+        "created_time": "1791795600000",
+        "updated_time": "1794301200000",
+        "images": [
+          "https://static-01.daraz.pk/p/mock-led-desk-lamp.jpg"
+        ],
+        "attributes": {
+          "name": "LED Desk Lamp with USB Charging Port",
+          "brand": "Brightline",
+          "description": "Three colour modes, touch dimmer."
+        },
+        "skus": [
+          {
+            "SellerSku": "LAMP-WHT",
+            "SkuId": 30010061,
+            "price": "2499.00",
+            "special_price": "",
+            "quantity": 0,
+            "Status": "inactive",
+            "color_family": "White"
+          }
+        ]
+      }
+    ]
+  }
+}
