@@ -3,8 +3,8 @@ import { requireUser } from "@/lib/auth/GetCurrentUser";
 import { listOrders, OrdersInputError, parseOrderQuery } from "@/lib/orders/list";
 import { logError } from "@/lib/observability/log";
 
-// The signed-in seller's orders from Shopify and Amazon, newest first.
-// ?q= &marketplace=all|shopify|amazon &status=all|unfulfilled|partial|fulfilled|cancelled
+// The signed-in seller's orders from Shopify, Amazon and Daraz, newest first.
+// ?q= &marketplace=all|shopify|amazon|daraz &status=all|unfulfilled|partial|fulfilled|cancelled
 // &from=YYYY-MM-DD &to=YYYY-MM-DD &page= &limit=
 export async function GET(req) {
   try {

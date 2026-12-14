@@ -169,7 +169,7 @@ describe("orders list", () => {
 
     const all = await listOrders(user._id, parseOrderQuery(new URLSearchParams()));
     expect(all.orders.map((o) => [o.marketplace, o.status])).toEqual([["shopify", "unfulfilled"], ["amazon", "unfulfilled"], ["shopify", "fulfilled"]]);
-    expect(all.counts).toEqual({ shopify: 2, amazon: 1 });
+    expect(all.counts).toEqual({ shopify: 2, amazon: 1, daraz: 0 });
 
     const paged = await listOrders(user._id, parseOrderQuery(new URLSearchParams("limit=1&page=2")));
     expect(paged.orders.map((o) => o.marketplace)).toEqual(["amazon"]);

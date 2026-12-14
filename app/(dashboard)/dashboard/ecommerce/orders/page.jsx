@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import useApiData from "@/components/dashboard/shared/useApiData";
 import LoadState from "@/components/dashboard/shared/LoadState";
 import { formatMoney } from "@/components/dashboard/shared/format";
@@ -11,8 +12,24 @@ const STATUS = {
   fulfilled: ["Fulfilled", "bg-emerald-50 text-emerald-800"],
   restocked: ["Restocked", "bg-slate-100 text-slate-700"],
   cancelled: ["Cancelled", "bg-red-50 text-red-700"],
+  returned: ["Returned", "bg-slate-100 text-slate-700"],
+  failed: ["Delivery failed", "bg-red-50 text-red-700"],
 };
-const MARKETPLACE = { shopify: "Shopify", amazon: "Amazon" };
+const MARKETPLACE = { shopify: "Shopify", amazon: "Amazon", daraz: "Daraz" };
+
+// Marketplace name, with a "Demo" tag for orders of a Daraz demo (mock) shop.
+function MarketplaceName({ order }) {
+  return (
+    <>
+      {MARKETPLACE[order.marketplace]}
+      {order.isMock && (
+        <span className="ml-1.5 rounded-md bg-violet-50 px-1.5 py-0.5 text-xs font-medium text-violet-700" title="Sample order from the Daraz demo shop">
+          Demo
+        </span>
+      )}
+    </>
+  );
+}
 const fieldClass = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm";
 
 const formatDate = (value) => (value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—");
@@ -55,7 +72,7 @@ function OrderDialog({ target, onClose }) {
       <div className="flex flex-col gap-4 p-6">
         <div className="flex items-start justify-between gap-4">
           <h2 id="order-title" className="text-lg font-semibold text-slate-900">
-            {o ? `${MARKETPLACE[o.marketplace]} order ${o.number}` : "Order"}
+            {o ? <><MarketplaceName order={o} /> order {o.number}</> : "Order"}
           </h2>
           <button type="button" onClick={close} className="rounded-lg px-2 py-1 text-sm text-slate-500 hover:bg-slate-100">
             Close
@@ -75,7 +92,16 @@ function OrderDialog({ target, onClose }) {
               {o.marketplace === "amazon" && (
                 <div><dt className="text-xs text-slate-500">Fulfilled by</dt><dd>{o.fulfilledBy === "AMAZON" ? "Amazon (FBA)" : o.fulfilledBy === "MERCHANT" ? "You" : "—"}</dd></div>
               )}
+              {o.marketplace === "daraz" && (
+                <div><dt className="text-xs text-slate-500">Customer</dt><dd>{o.customer || "—"}</dd></div>
+              )}
             </dl>
+            {o.marketplace === "daraz" && (
+              <p className="text-sm text-slate-600">
+                To pack, ship or cancel this order, open the{" "}
+                <Link href="/dashboard/daraz/orders" className="font-medium text-indigo-700 hover:underline">Daraz orders page</Link>.
+              </p>
+            )}
             <div className="overflow-x-auto rounded-xl border border-slate-200">
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -132,6 +158,7 @@ export default function OrdersPage() {
             <option value="all">All marketplaces</option>
             <option value="shopify">Shopify</option>
             <option value="amazon">Amazon</option>
+            <option value="daraz">Daraz</option>
           </select>
           <select aria-label="Status" value={filters.status} onChange={set("status")} className={fieldClass}>
             <option value="all">All statuses</option>
@@ -145,7 +172,9 @@ export default function OrdersPage() {
         </div>
         <p className="mt-3 text-xs text-slate-500">
           {total.toLocaleString()} order{total === 1 ? "" : "s"}
-          {body?.counts ? ` · Shopify ${body.counts.shopify.toLocaleString()} · Amazon ${body.counts.amazon.toLocaleString()}` : ""}
+          {body?.counts
+            ? ` · Shopify ${body.counts.shopify.toLocaleString()} · Amazon ${body.counts.amazon.toLocaleString()} · Daraz ${(body.counts.daraz ?? 0).toLocaleString()}`
+            : ""}
         </p>
       </div>
 
@@ -174,7 +203,7 @@ export default function OrdersPage() {
                     </button>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3">{formatDate(o.date)}</td>
-                  <td className="px-4 py-3">{MARKETPLACE[o.marketplace]}</td>
+                  <td className="whitespace-nowrap px-4 py-3"><MarketplaceName order={o} /></td>
                   <td className="px-4 py-3">{o.customer || "—"}</td>
                   <td className="max-w-xs truncate px-4 py-3" title={o.firstItem || ""}>
                     {o.firstItem || "—"}{o.lineCount > 1 ? <span className="text-slate-500"> +{o.lineCount - 1} more</span> : null}

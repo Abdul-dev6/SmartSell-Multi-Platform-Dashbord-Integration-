@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth/GetCurrentUser";
 import { getOrder } from "@/lib/orders/list";
 import { logError } from "@/lib/observability/log";
 
-// One of the signed-in seller's orders. ?marketplace=shopify|amazon
+// One of the signed-in seller's orders. ?marketplace=shopify|amazon|daraz
 // Another seller's order answers 404, the same as a missing one.
 export async function GET(req, { params }) {
   try {
