@@ -162,7 +162,7 @@ const HomePage = () => {
         </h1>
 
         <p className="relative z-10 mt-6 text-lg md:text-xl text-blue-200/80 max-w-2xl leading-relaxed">
-          Track sales, monitor customer behavior, and optimize revenue —{" "}
+          Track sales, manage inventory, and optimize revenue —{" "}
           <span className="text-white font-medium">
             all in one intelligent dashboard.
           </span>
@@ -251,7 +251,7 @@ const HomePage = () => {
             One dashboard. Every channel.
           </h2>
           <p className="mt-4 text-base md:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-            Track sales, monitor customer behavior, and optimize revenue — all
+            Track sales, manage inventory, and optimize revenue — all
             in one intelligent dashboard.
           </p>
         </div>
